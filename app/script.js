@@ -2935,7 +2935,7 @@ function renderShopNotifications() {
     const details = {
         [SECTIONS.PENDING]: { icon: "🟡", label: "قيد الإصلاح" },
         [SECTIONS.READY]: { icon: "🟢", label: "جاهز للتسليم" },
-        [SECTIONS.FAILED]: { icon: "🔴", label: "لم يتم الإصلاح" }
+        [SECTIONS.FAILED]: { icon: "🔴", label: "مرفوض / لم يتم الإصلاح" }
     };
 
     const escapeNotificationText = value =>
@@ -7654,7 +7654,7 @@ function openMaintenanceDeviceForm(
                         >
                             ${
                                 currentLanguage === "ar"
-                                    ? "لم يتم الإصلاح"
+                                    ? "مرفوض / لم يتم الإصلاح"
                                     : "Not Repaired"
                             }
                         </option>
@@ -8443,7 +8443,7 @@ function renderMaintenanceCard(device, index) {
                         value="${SECTIONS.FAILED}"
                         ${normalizeMaintenanceStatus(device) === SECTIONS.FAILED ? "selected" : ""}
                     >
-                        ${currentLanguage === "ar" ? "🔴 لم يتم الإصلاح" : "🔴 Not Repaired"}
+                        ${currentLanguage === "ar" ? "🔴 مرفوض / لم يتم الإصلاح" : "🔴 Not Repaired"}
                     </option>
 
                     <option
@@ -8874,7 +8874,7 @@ function renderMaintenanceEditCard(
                     >
                         ${
                             currentLanguage === "ar"
-                                ? "لم يتم الإصلاح"
+                                ? "مرفوض / لم يتم الإصلاح"
                                 : "Not Repaired"
                         }
                     </option>
@@ -16296,6 +16296,7 @@ if (walletCancelOperation) {
         printHistory: 
             printSalesHistory,
         getAll: () => salesData.slice(),
+        getAllWithRepair: () => salesData.slice().concat((typeof window.actRepairVirtualSales === "function") ? window.actRepairVirtualSales() : []),
         returnFromInvoice: applySalesReturn,
         update: function (id, mutator) {
             const sale = salesData.find(item => String(item.id) === String(id));

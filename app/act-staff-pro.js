@@ -76,12 +76,13 @@
     const m = A.modal('➕ إضافة عامل', '<label class="rp-lbl">الاسم</label><input class="rp-in" id="wf-name" placeholder="اسم العامل">' +
       '<label class="rp-lbl">بيشتغل إيه؟</label><div class="rp-chips" id="wf-role">' + Object.keys(A.ROLES).map(r => '<div class="rp-chip ' + (r === 'repair' ? 'on' : '') + '" data-r="' + r + '">' + A.ROLES[r] + '</div>').join('') + '</div>' +
       '<div class="rp-row"><div><label class="rp-lbl">اليومية (ج)</label><input class="rp-in" id="wf-wage" type="number" inputmode="decimal" placeholder="200"></div><div><label class="rp-lbl">رقم الموبايل</label><input class="rp-in" id="wf-phone" type="tel" placeholder="01xxxxxxxxx"></div></div>' +
+      '<div class="rp-row"><div><label class="rp-lbl">عمولته عن كل عملية بيع (ج)</label><input class="rp-in" id="wf-sfee" type="number" inputmode="decimal" placeholder="0"></div><div><label class="rp-lbl">نسبته من ربح البيع (%)</label><input class="rp-in" id="wf-spct" type="number" inputmode="decimal" placeholder="0"></div></div>' +
       '<div class="rp-row"><div><label class="rp-lbl">رقم سري للحضور والانصراف</label><input class="rp-in" id="wf-pin" type="password" inputmode="numeric" placeholder="4 أرقام"></div><div><label class="rp-lbl">كلمة سر لبياناته</label><input class="rp-in" id="wf-pass" type="password" placeholder="اختياري"></div></div>' +
       '<div class="rp-note">الرقم السري بيتطلب عند تسجيل حضوره/انصرافه، وكلمة السر بتتطلب لفتح بياناته.</div><div style="margin-top:12px"><button class="rp-btn g" id="wf-ok" type="button">حفظ العامل</button></div>');
     m.querySelector('#wf-role').addEventListener('click', e => { const c = e.target.closest('.rp-chip'); if (!c) return; st.role = c.dataset.r; $all(m, '#wf-role .rp-chip').forEach(x => x.classList.toggle('on', x === c)); });
     m.querySelector('#wf-ok').addEventListener('click', async () => {
       const name = m.querySelector('#wf-name').value.trim(); if (!name) { alert('اكتب اسم العامل'); return; }
-      const w = { id: 'wk_' + Date.now(), name, role: st.role, wage: num(m.querySelector('#wf-wage').value), phone: m.querySelector('#wf-phone').value.trim(), pin: m.querySelector('#wf-pin').value.trim(), createdAt: ymd() };
+      const w = { id: 'wk_' + Date.now(), name, role: st.role, wage: num(m.querySelector('#wf-wage').value), phone: m.querySelector('#wf-phone').value.trim(), salesFee: num(m.querySelector('#wf-sfee').value), salesPct: num(m.querySelector('#wf-spct').value), pin: m.querySelector('#wf-pin').value.trim(), createdAt: ymd() };
       const pass = m.querySelector('#wf-pass').value; if (pass) w.passHash = await sha(pass);
       const l = allWorkers(); l.push(w); saveWorkers(l);
       dayEv({ kind: 'staff', icon: '🧑‍💼', title: 'إضافة عامل يومية: ' + name, sub: A.ROLES[st.role] + ' · يومية ' + fmt(w.wage) + ' ج', ref: { type: 'staff', id: w.id } });
@@ -184,27 +185,33 @@
   const dOf = v => { const s = String(v || ''); return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : ''; };
   const tsOf = (v, date) => { const t = Date.parse(v || ''); return isFinite(t) ? t : (date ? new Date(date + 'T12:00:00').getTime() : 0); };
   function collect(date) {
-    const ev = [];
-    rd(K('sales'), []).forEach(s => {
-      const d = dOf(s.createdAt || s.date) || dOf(s.date); if (d !== date) return;
-      const items = Array.isArray(s.items) ? s.items.map(i => i.name).filter(Boolean).join('، ') : '';
-      const total = num(s.total || s.totalPrice || s.finalPrice || s.salePrice || s.price);
-      ev.push({ ts: tsOf(s.createdAt, date), icon: '🛒', kind: 'sale', title: 'فاتورة #' + (s.invoiceNumber || s.id || '') + ' — ' + (s.productName || items || 'بيع'), sub: (s.customerName || s.customer || 'عميل') + ' · ' + fmt(total) + ' ج' + (s.profit != null ? ' · ربح ' + fmt(s.profit) : ''), amount: total, profit: num(s.profit != null ? s.profit : s.netProfit), raw: s, c: '#fbbf24' });
+    const ev = []; const owners = rd(K('saleOwner'), {});
+    let sales = []; try { sales = window.actPhoneManagerSales.getAll() || []; } catch (_) { sales = rd(K('sales'), []); }
+    sales.forEach(x => {
+      const d = dOf(x.date) || dOf(x.createdAt); if (d !== date) return;
+      const items = Array.isArray(x.items) ? x.items.map(i => i.name).filter(Boolean).join('، ') : '';
+      const total = num(x.total || x.totalPrice || x.finalPrice || x.price); let profit = 0; try { profit = window.actProUtil.saleProfit(x).profit; } catch (_) { profit = num(x.profit); }
+      ev.push({ ts: tsOf(x.createdAt, date), icon: '🛒', kind: 'sale', title: 'فاتورة #' + (x.invoiceNumber || x.id || '') + ' — ' + (x.productName || items || 'بيع'), sub: (x.customerName || 'عميل') + ' · ' + fmt(total) + ' ج' + (profit ? ' · ربح ' + fmt(profit) : '') + (owners[x.id] ? ' · الكاشير ' + owners[x.id] : '') + (num(x.due) > 0 ? ' · متبقي ' + fmt(x.due) : ''), amount: total, profit: profit, raw: x, c: '#fbbf24' });
     });
-    const devs = (api() && api().devices()) || rd(K('devices'), []);
+    const devs = (api() && api().devices()) || [];
     devs.forEach(d => {
       if (d.section === 'maintenance') { if (!(d.repair && d.repair.invoiceNo) && dOf(d.createdAt) === date) ev.push({ ts: tsOf(d.createdAt, date), icon: '🔧', kind: 'repair', title: 'استلام جهاز صيانة: ' + d.phoneName, sub: 'العميل ' + (d.customerName || ''), raw: d, c: '#38bdf8' }); }
       else if (dOf(d.createdAt) === date) ev.push({ ts: tsOf(d.createdAt, date), icon: '📱', kind: 'device', title: 'جهاز اتضاف: ' + (d.phoneName || d.name || ''), sub: (d.status || '') + (d.price ? ' · ' + fmt(d.price) + ' ج' : ''), raw: d, c: '#a78bfa' });
     });
-    [['independentPurchases', 'مشتريات'], ['phonePurchases', 'شراء جهاز']].forEach(([key, lbl]) => rd(K(key), []).forEach(p => { const d = dOf(p.createdAt || p.date); if (d !== date) return; ev.push({ ts: tsOf(p.createdAt, date), icon: '📥', kind: 'purchase', title: lbl + ': ' + (p.name || p.productName || p.phoneName || p.supplier || ''), sub: fmt(p.total || p.totalPrice || p.price || p.amount) + ' ج', amount: -num(p.total || p.totalPrice || p.price || p.amount), raw: p, c: '#f43f5e' }); }));
+    const pushPur = (list, lbl) => (list || []).forEach(x => { const d = dOf(x.createdAt) || dOf(x.date); if (d !== date) return; const amt = num(x.total || x.totalPrice || x.price || x.purchasePrice || x.amount); ev.push({ ts: tsOf(x.createdAt, date), icon: '📥', kind: 'purchase', title: lbl + ': ' + (x.name || x.productName || x.phoneName || x.supplier || x.supplierName || ''), sub: fmt(amt) + ' ج', amount: -amt, raw: x, c: '#f43f5e' }); });
+    try { pushPur(window.actIndependentPurchases.get(), 'مشتريات'); } catch (_) {}
+    try { pushPur(window.actData.phonePurchases(), 'شراء جهاز'); } catch (_) {}
     rd(K('installments'), []).forEach(i => {
-      if (dOf(i.createdAt || i.date) === date) ev.push({ ts: tsOf(i.createdAt, date), icon: '💳', kind: 'inst', title: 'قسط جديد — ' + (i.customerName || i.customer || ''), sub: 'المتبقي ' + fmt(i.remaining || i.remainingAmount), raw: i, c: '#a78bfa' });
-      (Array.isArray(i.payments) ? i.payments : []).forEach(p => { if (dOf(p.date || p.createdAt) === date) ev.push({ ts: tsOf(p.createdAt || p.date, date), icon: '💳', kind: 'inst', title: 'دفعة قسط — ' + (i.customerName || i.customer || ''), sub: fmt(p.amount) + ' ج', amount: num(p.amount), raw: p, c: '#a78bfa' }); });
+      if ((dOf(i.createdAt) || dOf(i.date)) === date) ev.push({ ts: tsOf(i.createdAt, date), icon: '💳', kind: 'inst', title: 'قسط جديد — ' + (i.customerName || i.customer || ''), sub: 'المتبقي ' + fmt(i.remaining != null ? i.remaining : i.remainingAmount), raw: i, c: '#a78bfa' });
+      (Array.isArray(i.payments) ? i.payments : []).forEach(p => { if ((dOf(p.date) || dOf(p.createdAt)) === date) ev.push({ ts: tsOf(p.createdAt, date), icon: '💳', kind: 'inst', title: 'دفعة قسط — ' + (i.customerName || i.customer || ''), sub: fmt(p.amount) + ' ج', amount: num(p.amount), raw: p, c: '#a78bfa' }); });
     });
+    try { (window.actAccessoryStore.readMovements() || []).forEach(m => { if (m.kind === 'sale') return; const d = dOf(m.createdAt) || dOf(m.date); if (d !== date) return; ev.push({ ts: tsOf(m.createdAt, date), icon: '🎧', kind: 'stock', title: 'حركة مخزن: ' + (m.name || '') + ' (' + ({ return: 'مرتجع', add: 'توريد', in: 'توريد', adjust: 'تعديل', out: 'صرف' }[m.kind] || m.kind || '') + ')', sub: 'الكمية ' + fmt(m.quantity), raw: m, c: '#f59e0b' }); }); } catch (_) {}
+    rd(K('operations'), []).forEach(o => { if (!o || o.type === 'device-add') return; if ((dOf(o.createdAt)) !== date) return; ev.push({ ts: tsOf(o.createdAt, date), icon: o.icon || '📌', kind: 'op', title: o.title || 'عملية', sub: o.details || '', amount: o.amount, raw: o, c: '#94a3b8' }); });
+    rd(K('day_closes'), []).forEach(c => { if ((dOf(c.date) || dOf(c.createdAt)) === date) ev.push({ ts: tsOf(c.createdAt, date), icon: '🔒', kind: 'op', title: 'إقفال اليوم', sub: '', raw: c, c: '#94a3b8' }); });
     rd(K('dayEvents'), []).forEach(e => { if (e.date !== date) return; ev.push({ ts: e.ts, icon: e.icon || '•', kind: e.kind, title: e.title, sub: e.sub, amount: e.amount, raw: e, ref: e.ref, actor: e.actor, c: e.kind === 'whatsapp' ? '#22c55e' : e.kind === 'staff' ? '#34d399' : e.kind === 'stock' ? '#f59e0b' : '#38bdf8' }); });
     return ev.sort((a, b) => a.ts - b.ts);
   }
-  const KIND_LABEL = { sale: '🛒 بيع', repair: '🔧 صيانة', device: '📱 جهاز', purchase: '📥 شراء', inst: '💳 قسط', staff: '👤 موظف', stock: '📦 مخزن', whatsapp: '💬 واتساب' };
+  const KIND_LABEL = { op: '📌 عملية', sale: '🛒 بيع', repair: '🔧 صيانة', device: '📱 جهاز', purchase: '📥 شراء', inst: '💳 قسط', staff: '👤 موظف', stock: '📦 مخزن', whatsapp: '💬 واتساب' };
   const LABELS = { phoneName: 'الجهاز', customerName: 'العميل', customerPhone: 'موبايل العميل', serialNumber: 'السيريال', receiveDate: 'تاريخ الاستلام', receiveTime: 'وقت الاستلام', problem: 'العطل', changedParts: 'القطع المتغيرة', price: 'السعر', notes: 'ملاحظات', status: 'الحالة', invoiceNumber: 'رقم الفاتورة', total: 'الإجمالي', profit: 'الربح', date: 'التاريخ', createdAt: 'وقت التسجيل', productName: 'المنتج', paymentMethod: 'طريقة الدفع', paid: 'المدفوع', remaining: 'المتبقي', quantity: 'الكمية', title: 'العملية', sub: 'التفاصيل', actor: 'بواسطة', amount: 'المبلغ' };
   const SKIP = new Set(['id', 'photo', 'repair', 'number', 'items', 'ref', 'kind', 'icon', 'ts', 'category', 'section', 'deviceRecords', 'stockMovements', 'repairToken', 'repairTracking']);
   const kvHtml = (obj) => Object.keys(obj).filter(k => !SKIP.has(k) && obj[k] !== '' && obj[k] != null && typeof obj[k] !== 'object').map(k => { let v = obj[k]; if (/At$/.test(k) && Date.parse(v)) v = new Date(v).toLocaleString('ar-EG'); return '<div class="rp-kv"><span>' + esc(LABELS[k] || k) + '</span><span>' + esc(v) + '</span></div>'; }).join('');
@@ -238,12 +245,12 @@
     const wo = m.querySelector('[data-open-worker]'); wo && wo.addEventListener('click', () => { m.remove(); gate(wo.dataset.openWorker, () => openWorker(wo.dataset.openWorker, null)); });
   }
   function renderDayLog(root, date, filter) {
-    filter = filter || 'all'; const ev = collect(date);
-    const shown = filter === 'all' ? ev : ev.filter(e => (filter === 'repair' ? (e.kind === 'repair' || e.kind === 'stock' || e.kind === 'whatsapp') : e.kind === filter));
+    filter = filter || 'all'; root.dataset.date = date; root.dataset.filter = filter; const ev = collect(date);
+    const shown = filter === 'all' ? ev : ev.filter(e => (filter === 'repair' ? (e.kind === 'repair' || e.kind === 'whatsapp') : e.kind === filter));
     const sales = ev.filter(e => e.kind === 'sale');
     const salesTotal = sales.reduce((a, e) => a + num(e.amount), 0), profit = sales.reduce((a, e) => a + num(e.profit), 0);
     let repairProfit = 0; try { (api().devices() || []).forEach(d => { if (d.repair && d.repair.deliveredAt && ymd(new Date(d.repair.deliveredAt)) === date) repairProfit += num(d.repair.profit); }); } catch (_) {}
-    const tabs = [['all', 'الكل'], ['sale', 'مبيعات'], ['repair', 'صيانة'], ['inst', 'أقساط'], ['staff', 'موظفين'], ['purchase', 'مشتريات']];
+    const tabs = [['all', 'الكل'], ['sale', 'مبيعات'], ['repair', 'صيانة'], ['inst', 'أقساط'], ['staff', 'موظفين'], ['purchase', 'مشتريات'], ['stock', 'مخزن']];
     root.innerHTML = '<div class="rp-hero"><div class="ic">🗓️</div><div><small>DAY LOG</small><b>سجل اليوم الكامل</b><span>ابحث بيوم وشوف كل اللي حصل — واضغط على أي عملية لتفاصيلها</span></div></div>' +
       '<div class="rp-row" style="margin-bottom:10px"><input type="date" class="rp-in" id="dl-date" value="' + date + '" style="flex:2"><button class="rp-btn n s" id="dl-today" type="button" style="flex:1">النهارده</button><button class="rp-btn n s" id="dl-yest" type="button" style="flex:1">أمس</button></div>' +
       '<div class="rp-note" style="margin:0 0 10px;font-weight:700">' + esc(fmtDate(date)) + '</div>' +
@@ -260,6 +267,32 @@
   }
   A.renderDayLog = renderDayLog;
 
+  /* ---------- تسجيل عمليات الكاشير تلقائيًا ---------- */
+  function activeWorker(role) {
+    const today = ymd(); const ws = workers().filter(w => w.role === role); if (!ws.length) return null;
+    const cand = attendance().filter(a => a.date === today && a.in && !a.out && !a.absent && ws.some(w => w.id === a.staffId)).sort((a, b) => b.in - a.in)[0];
+    return cand ? ws.find(w => w.id === cand.staffId) : null;
+  }
+  function attributeSales() {
+    const API = window.actPhoneManagerSales; if (!API || !API.getAll) return;
+    let all = []; try { all = API.getAll() || []; } catch (_) { return; }
+    const key = K('attrSeenSales'); const raw = localStorage.getItem(key);
+    if (raw == null) { wr(key, all.map(x => x.id)); return; }
+    let seen; try { seen = new Set(JSON.parse(raw)); } catch (_) { seen = new Set(); }
+    const fresh = all.filter(x => x && x.id && !seen.has(x.id)); if (!fresh.length) return;
+    const w = activeWorker('cashier'); const owners = rd(K('saleOwner'), {});
+    fresh.forEach(x => {
+      seen.add(x.id); if (!w) return;
+      let profit = 0; try { profit = window.actProUtil.saleProfit(x).profit; } catch (_) {}
+      const fee = num(w.salesFee) + Math.round(Math.max(0, profit) * num(w.salesPct)) / 100;
+      const total = num(x.total || x.totalPrice || x.price);
+      A.addLedger({ staffId: w.id, staffName: w.name, kind: 'op', label: 'بيع فاتورة #' + (x.invoiceNumber || x.id) + ' (' + fmt(total) + ' ج)', amount: fee, saleId: x.id });
+      owners[x.id] = w.name;
+      dayEv({ kind: 'staff', icon: '🛒', title: w.name + ' (كاشير) باع فاتورة #' + (x.invoiceNumber || ''), sub: fmt(total) + ' ج' + (fee ? ' · اتضاف لحسابه ' + fmt(fee) + ' ج' : ''), amount: fee, actor: w.name, ref: { type: 'staff', id: w.id } });
+    });
+    wr(K('saleOwner'), owners); wr(key, Array.from(seen).slice(-4000));
+  }
+
   /* ---------- injection ---------- */
   function ensureMoreCard() {
     if (document.getElementById('more-daily-workers')) return; const ref = document.getElementById('more-maintenance'); if (!ref || !ref.parentNode) return;
@@ -267,13 +300,23 @@
     b.innerHTML = '<span class="more-card-icon">🧑‍💼</span><strong>عمال اليومية</strong><small>حضور وسلف وحساب اليومية</small>';
     b.addEventListener('click', openWorkers); ref.parentNode.insertBefore(b, ref.nextSibling);
   }
-  function ensureDayLog() {
-    const sec = document.getElementById('previous-days-section'); if (!sec || document.getElementById('rp-daylog')) return;
-    const root = document.createElement('div'); root.id = 'rp-daylog'; root.style.cssText = 'margin-bottom:18px'; sec.insertBefore(root, sec.firstChild);
-    const refresh = () => { if (sec.offsetParent !== null) { const cur = root.querySelector('#dl-date'); renderDayLog(root, cur ? cur.value : ymd(), (root.querySelector('.rp-tabs .on') || {}).dataset ? root.querySelector('.rp-tabs .on').dataset.f : 'all'); } };
+  function mountDayLog(host, id, where) {
+    if (!host || document.getElementById(id)) return;
+    const root = document.createElement('div'); root.id = id; root.className = 'rp-daylog'; root.style.cssText = 'margin:14px 0 18px';
+    if (where === 'after-date') { const ref = host.querySelector('.dashboard-current-date'); if (ref && ref.parentNode === host) ref.insertAdjacentElement('afterend', root); else host.appendChild(root); }
+    else host.insertBefore(root, host.firstChild);
     renderDayLog(root, ymd(), 'all');
-    new MutationObserver(refresh).observe(sec, { attributes: true, attributeFilter: ['style', 'class'] });
-    window.addEventListener('storage', refresh); window.addEventListener('act-user-data-ready', refresh);
+  }
+  function ensureDayLog() {
+    mountDayLog(document.querySelector('.dashboard-history-section'), 'rp-daylog-home', 'after-date');
+    mountDayLog(document.getElementById('previous-days-section'), 'rp-daylog', 'first');
+  }
+  function refreshDayLogs() {
+    document.querySelectorAll('.rp-daylog').forEach(root => {
+      if (!root.offsetParent || root.contains(document.activeElement)) return;
+      if (document.querySelector('.rp-modal,.rp-overlay')) return;
+      renderDayLog(root, root.dataset.date || ymd(), root.dataset.filter || 'all');
+    });
   }
   function ensureHomeTile() {
     const sales = document.querySelector('#home-section, #home-page, main');
@@ -286,6 +329,6 @@
   }
   let tickT = null;
   function tick() { ensureMoreCard(); ensureDayLog(); ensureHomeTile(); }
-  function start() { tick(); new MutationObserver(() => { clearTimeout(tickT); tickT = setTimeout(tick, 400); }).observe(document.body, { childList: true, subtree: true }); setInterval(ensureHomeTile, 8000); }
+  function start() { tick(); new MutationObserver(() => { clearTimeout(tickT); tickT = setTimeout(tick, 400); }).observe(document.body, { childList: true, subtree: true }); setInterval(ensureHomeTile, 8000); setTimeout(attributeSales, 2500); setInterval(attributeSales, 4000); setInterval(refreshDayLogs, 6000); window.addEventListener('act-user-data-ready', refreshDayLogs); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 700)); else setTimeout(start, 700);
 })();

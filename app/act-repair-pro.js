@@ -400,6 +400,83 @@
   }
   A.openStaffRecord = openStaffRecord;
 
+  /* ---------- ربح الصيانة يدخل إحصائيات البرنامج (مبيعات/ربح اليوم والأسبوع) ---------- */
+  window.actRepairVirtualSales = function () {
+    let list = []; try { list = (api() && api().devices()) || []; } catch (_) {}
+    return list.filter(d => d.repair && d.repair.deliveredAt && num(d.repair.total) > 0).map(d => {
+      const R = d.repair, at = new Date(R.deliveredAt), cost = num(R.techFee) + num(R.partsCost);
+      return { id: 'rep_' + d.id, source: 'repair', invoiceNumber: 'صيانة-' + (R.invoiceNo || ''), date: ymd(at), createdAt: at.toISOString(),
+        customerName: d.customerName || '', customerPhone: d.customerPhone || '', productName: 'صيانة ' + (d.phoneName || ''), total: num(R.total), paid: num(R.total), due: 0, discount: 0, paymentMethod: 'كاش',
+        employee: (R.receivedBy && R.receivedBy.name) || '', items: [{ type: 'service', name: 'صيانة ' + (d.phoneName || '') + (R.faultsText ? ' (' + R.faultsText + ')' : ''), quantity: 1, unitPrice: num(R.total), cost: cost, returnedQuantity: 0 }] };
+    });
+  };
+
+  /* ---------- كارت الجهاز الغني + عدّادات الحالات ---------- */
+  const QNAME = { charge: 'الشحن', sound: 'الصوت', camera: 'الكاميرا', finger: 'البصمة', touch: 'اللمس', network: 'الشبكة', mic: 'المايك', screen: 'الشاشة' };
+  const LOCKN = { none: 'بدون قفل', password: 'باسورد', pin: 'PIN', pattern: 'نمط', fingerprint: 'بصمة' };
+  function cardBlock(d) {
+    const R = d.repair; const st = d.category || '';
+    const pill = st === 'maintenance-ready' ? 'rp-p-g' : st === 'maintenance-failed' ? 'rp-p-r' : st === 'maintenance-delivered' ? 'rp-p-b' : 'rp-p-a';
+    const lockTxt = LOCKN[R.lock && R.lock.type] || 'بدون قفل'; const hasSecret = R.lock && R.lock.secret;
+    return '<div class="rp-cp">' +
+      '<div class="rp-cp-top"><span class="rp-pill ' + pill + '">' + esc(STATUS_NAMES[st] || d.status || '') + '</span><span class="rp-pill rp-p-p">🧾 فاتورة #' + esc(R.invoiceNo) + '</span><span class="rp-cp-dt">📅 ' + esc(fmtDate(d.receiveDate || ymd())) + ' · ' + esc(d.receiveTime || '') + '</span></div>' +
+      '<div class="rp-cp-grid">' +
+      '<div class="rp-cp-t"><small>👨‍💼 استلمه</small><b>' + esc(R.receivedBy && R.receivedBy.name || '—') + '</b></div>' +
+      '<div class="rp-cp-t"><small>🧑‍🔧 الفني</small><b>' + esc(R.technician ? R.technician.name : 'لسه محدش') + '</b></div>' +
+      '<div class="rp-cp-t"><small>🔐 القفل</small><b>' + esc(lockTxt) + (hasSecret ? ' <a href="#" data-reveal="' + esc(R.lock.secret) + '">إظهار</a>' : '') + '</b></div>' +
+      '<div class="rp-cp-t"><small>📋 الحالة عند الاستلام</small><b>' + esc(R.condition || '—') + '</b></div></div>' +
+      ((R.accessories || []).length ? '<div class="rp-chips" style="margin:8px 0">' + R.accessories.map(a => '<span class="rp-chip ok" style="padding:5px 10px;font-size:11.5px">✓ ' + esc(a) + '</span>').join('') + '</div>' : '') +
+      '<div class="rp-chips" style="margin:8px 0">' + Object.keys(QNAME).map(k => { const v = (R.quick || {})[k] || 'na'; return '<span class="rp-chip ' + (v === 'ok' ? 'ok' : v === 'bad' ? 'bad' : '') + '" style="padding:5px 9px;font-size:11px">' + QNAME[k] + ' ' + (v === 'ok' ? '✓' : v === 'bad' ? '✗' : '؟') + '</span>'; }).join('') + '</div>' +
+      (R.conditionNote ? '<div class="rp-note" style="margin:4px 0">📝 ' + esc(R.conditionNote) + '</div>' : '') +
+      ((R.deducted || []).length ? '<div class="rp-auto" style="margin:6px 0">📦 اتخصم من المخزن: ' + esc(R.deducted.map(x => x.name).join('، ')) + '</div>' : '') +
+      '<div class="rp-cp-money"><div><small>القطعة والخدمة</small><b>' + fmt(R.partsPrice) + '</b></div><span>+</span><div><small>حساب الفني</small><b>' + fmt(R.techFee) + '</b></div><span>=</span><div class="tot"><small>الإجمالي</small><b>' + fmt(R.total) + ' ج</b></div></div>' +
+      '<div class="rp-cp-btns"><button type="button" data-rp-act="inv">🧾 الفاتورة</button><button type="button" data-rp-act="wa">💬 واتساب</button><button type="button" data-rp-act="edit">✏️ الحساب والفني</button><button type="button" data-rp-act="rec">📒 سجل الموظف</button></div></div>';
+  }
+  function decorateCards() {
+    const list = document.getElementById('maintenance-device-list'); if (!list) return;
+    list.querySelectorAll('.maintenance-card[data-device-id]').forEach(card => {
+      if (card.querySelector('.rp-cp')) return;
+      const d = devById(card.dataset.deviceId); if (!d || !d.repair || !d.repair.invoiceNo) return;
+      card.dataset.rpStatus = d.category || '';
+      const anchor = card.querySelector('.premium-device-heading'); if (!anchor) return;
+      anchor.insertAdjacentHTML('afterend', cardBlock(d));
+      const box = card.querySelector('.rp-cp');
+      box.addEventListener('click', e => {
+        const rv = e.target.closest('[data-reveal]'); if (rv) { e.preventDefault(); rv.outerHTML = '<span style="color:#f59e0b">' + esc(rv.dataset.reveal) + '</span>'; return; }
+        const b = e.target.closest('[data-rp-act]'); if (!b) return; const dev = devById(card.dataset.deviceId); if (!dev) return;
+        const act = b.dataset.rpAct;
+        if (act === 'inv') showInvoice(dev);
+        else if (act === 'wa') { if (!normalizePhone(dev.customerPhone)) toast('مفيش رقم واتساب للعميل'); else openWA(waUrl(dev, invoiceText(dev))); }
+        else if (act === 'edit') editCharges(dev);
+        else if (act === 'rec' && dev.repair.receivedBy) openStaffRecord(dev.repair.receivedBy.id);
+      });
+    });
+  }
+  function editCharges(d) {
+    const R = d.repair; const st = A.staff();
+    const m = modal('✏️ الحساب والفني', '<label class="rp-lbl">الفني اللي صلّح / هيصلّح</label><select class="rp-sel" id="ec-t"><option value="">— لسه محدش —</option>' + st.map(s => '<option value="' + esc(s.id) + '"' + (R.technician && R.technician.id === s.id ? ' selected' : '') + '>' + esc(s.name) + ' — ' + esc(s.role) + '</option>').join('') + '</select>' +
+      '<div class="rp-row"><div><label class="rp-lbl">القطعة والخدمة (ج)</label><input class="rp-in" id="ec-p" type="number" inputmode="decimal" value="' + num(R.partsPrice) + '"></div><div><label class="rp-lbl">حساب الفني (ج)</label><input class="rp-in" id="ec-f" type="number" inputmode="decimal" value="' + num(R.techFee) + '"></div></div>' +
+      '<div class="rp-note">الإجمالي والربح وحساب الفني بيتعدلوا تلقائي في كل السجلات.</div><div style="margin-top:12px"><button class="rp-btn g" id="ec-ok" type="button">حفظ</button></div>');
+    m.querySelector('#ec-ok').addEventListener('click', () => {
+      const tid = m.querySelector('#ec-t').value, parts = num(m.querySelector('#ec-p').value), fee = num(m.querySelector('#ec-f').value); const s = tid ? A.staffById(tid) : null;
+      R.partsPrice = parts; R.techFee = fee; R.total = parts + fee; R.profit = R.total - fee - num(R.partsCost); R.technician = s ? { id: s.id, name: s.name, type: s.type } : null; d.price = String(R.total);
+      const led = rd(K('staffLedger'), []).filter(x => !(x.kind === 'fix' && x.deviceId === d.id && !x.sid)); wr(K('staffLedger'), led);
+      if (s && fee) A.addLedger({ staffId: s.id, staffName: s.name, kind: 'fix', deviceId: d.id, label: 'صيانة ' + d.phoneName, amount: fee });
+      A.logEvent({ kind: 'repair', icon: '✏️', title: 'تعديل حساب ' + d.phoneName, sub: 'الإجمالي ' + fmt(R.total) + ' ج' + (s ? ' · الفني ' + s.name : ''), amount: R.total, ref: { type: 'device', id: d.id } });
+      try { api().saveDevices(); api().renderMaintenance(); } catch (_) {} m.remove(); toast('اتحدّث الحساب');
+    });
+  }
+  function updateCounts() {
+    const btns = document.querySelectorAll('.maintenance-buttons button[data-section]'); if (!btns.length) return;
+    let list = []; try { list = (api() && api().devices()) || []; } catch (_) {}
+    const mdev = list.filter(d => d.section === 'maintenance');
+    btns.forEach(b => {
+      const n = mdev.filter(d => d.category === b.dataset.section).length; let em = b.querySelector('.rp-count');
+      if (!em) { em = document.createElement('em'); em.className = 'rp-count'; b.appendChild(em); }
+      if (em.textContent !== String(n)) em.textContent = String(n);
+    });
+  }
+
   /* ---------- injection: buttons / observers ---------- */
   function ensureLogButton() {
     const box = document.querySelector('.maintenance-buttons'); if (!box || box.querySelector('#rp-log-btn')) return;
@@ -413,8 +490,9 @@
       if (n.id === 'maintenance-add-modal') enhanceForm(n);
       else if (n.querySelector && n.querySelector('#maintenance-add-modal')) enhanceForm(n.querySelector('#maintenance-add-modal'));
     }
-    ensureLogButton();
+    ensureLogButton(); clearTimeout(decT); decT = setTimeout(() => { decorateCards(); updateCounts(); }, 120);
   });
-  function start() { mo.observe(document.body, { childList: true, subtree: true }); ensureLogButton(); }
+  let decT = null;
+  function start() { mo.observe(document.body, { childList: true, subtree: true }); ensureLogButton(); decorateCards(); updateCounts(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

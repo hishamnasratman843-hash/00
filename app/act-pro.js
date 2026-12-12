@@ -20,7 +20,7 @@
   const K = n => 'actPhoneManager_' + n + '_' + uid();
   function rd(key, def){ try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? def : v; } catch (_) { return def; } }
   function wr(key, val){ const s = JSON.stringify(val); try { localStorage.setItem(key, s); } catch (_) { alert('مساحة التخزين ممتلئة. نزّل نسخة احتياطية ونظّف البيانات القديمة.'); return false; } try { window.actSaveCloud && window.actSaveCloud(key, s); } catch (_) {} return true; }
-  const SALES = () => { try { return window.actPhoneManagerSales ? window.actPhoneManagerSales.getAll() : []; } catch (_) { return []; } };
+  const SALES = () => { try { const api = window.actPhoneManagerSales; return api ? (api.getAllWithRepair ? api.getAllWithRepair() : api.getAll()) : []; } catch (_) { return []; } };
   const PURCH = () => { try { return window.actIndependentPurchases ? window.actIndependentPurchases.get() : []; } catch (_) { return []; } };
   const ACC = () => window.actAccessoryStore;
   const accItems = () => { try { return ACC() ? ACC().read() : []; } catch (_) { return []; } };
