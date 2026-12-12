@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000"><title>تحميل ACT Manager</title>
+<link rel="icon" href="./icons/icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 50% -10%,#0f2a5e55,#000);color:#f2f6fc;font-family:Tahoma,"Segoe UI",Arial,sans-serif;display:flex;justify-content:center;padding:24px 16px}
+.w{width:100%;max-width:460px;display:flex;flex-direction:column;gap:14px}
+.logo{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;margin-top:10px}.logo img{width:96px;height:96px;border-radius:26px;box-shadow:0 14px 40px rgba(37,99,235,.45)}
+h1{margin:0;font-size:24px}.sub{color:#9fb0c7;font-size:13.5px;line-height:1.8}
+.main{display:block;text-decoration:none;text-align:center;border:0;cursor:pointer;width:100%;padding:18px;border-radius:20px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(135deg,#2563eb,#38bdf8);box-shadow:0 12px 30px rgba(37,99,235,.4)}
+.main.off{background:#334155;box-shadow:none;cursor:default}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:14px}
+.row{display:flex;align-items:center;gap:12px}.ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;flex:0 0 44px}
+.row b{display:block;font-size:14.5px}.row small{color:#9fb0c7;font-size:12px}.row a,.row button.l{margin-inline-start:auto;text-decoration:none;color:#38bdf8;font-weight:700;font-size:13px;background:none;border:0;cursor:pointer}
+.steps{margin:10px 0 0;padding:0 18px 0 0;color:#9fb0c7;font-size:12.5px;line-height:2}
+.note{font-size:12px;color:#fbbf24;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);border-radius:14px;padding:10px 12px;line-height:1.9}
+.cd{text-align:center;color:#9fb0c7;font-size:12.5px}
+</style></head>
+<body><div class="w">
+ <div class="logo"><img src="./icons/icon-512.png" alt="ACT"><h1>ACT Manager</h1><div class="sub">برنامج إدارة محل الموبايلات: مبيعات، مخزون، صيانة، حسابات</div></div>
+ <div id="detect" class="card"><div class="sub" id="dtxt">جاري التعرّف على جهازك...</div></div>
+ <a id="primary" class="main off" href="#">جاري التجهيز...</a>
+ <div class="cd" id="cd"></div>
+ <div class="card">
+  <div class="row"><div class="ic" style="background:linear-gradient(135deg,#059669,#34d399)">🤖</div><div><b>أندرويد</b><small>ملف APK · تثبيت مباشر</small></div><a id="lnkApk" href="#">تحميل</a></div>
+  <ol class="steps" id="stepsApk" hidden><li>اضغط «تحميل» وبعد ما يتنزل افتح الملف.</li><li>لو ظهرت رسالة «التثبيت من مصدر غير معروف» اضغط «الإعدادات» وفعّل «السماح من هذا المصدر».</li><li>اضغط «تثبيت»، وبعدها افتح ACT Manager.</li></ol>
+ </div>
+ <div class="card">
+  <div class="row"><div class="ic" style="background:linear-gradient(135deg,#2563eb,#38bdf8)">🖥️</div><div><b>ويندوز (لاب توب / كمبيوتر)</b><small>ملف EXE · بيتثبت لوحده ويفتح</small></div><a id="lnkExe" href="#">تحميل</a></div>
+  <ol class="steps" id="stepsExe" hidden><li>نزّل الملف وشغّله بضغطتين.</li><li>لو ظهرت «Windows protected your PC» اضغط «More info» ثم «Run anyway».</li><li>هيتثبت ويفتح لوحده وبيعمل اختصار على سطح المكتب.</li></ol>
+ </div>
+ <div class="card">
+  <div class="row"><div class="ic" style="background:linear-gradient(135deg,#7c3aed,#c084fc)">🍎</div><div><b>آيفون / ماك</b><small>بيشتغل من المتصفح كتطبيق</small></div><a id="lnkWeb" href="#">فتح</a></div>
+  <ol class="steps" id="stepsIos" hidden><li>افتح الرابط من Safari.</li><li>اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</li></ol>
+ </div>
+ <div class="note">⚠️ بعد التثبيت البرنامج بيحتاج إنترنت في أول فتح. بعد كده بيشتغل من الذاكرة، وأي تحديث بننزله بيوصلك لوحده من غير ما تنزّل نسخة جديدة.</div>
+</div>
+<script src="./download-config.js"></script>
+<script>
+(function(){
+  var D=window.ACT_DOWNLOADS||{}; var ua=navigator.userAgent||''; var q=new URLSearchParams(location.search);
+  var os='other';
+  if(/Android/i.test(ua)) os='android'; else if(/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1)) os='ios'; else if(/Windows/i.test(ua)) os='windows'; else if(/Mac/i.test(ua)) os='mac';
+  var names={android:'أندرويد',ios:'آيفون',windows:'ويندوز',mac:'ماك',other:'جهازك'};
+  document.getElementById('dtxt').innerHTML='تم التعرّف عليك: <b>'+names[os]+'</b>';
+  function setLink(id,url){var a=document.getElementById(id); if(url){a.href=url;a.target='_blank';a.rel='noopener';} else {a.textContent='قريبًا';a.removeAttribute('href');a.style.opacity='.5';}}
+  setLink('lnkApk',D.apk); setLink('lnkExe',D.exe); var w=document.getElementById('lnkWeb'); w.href=D.web||'./';
+  var p=document.getElementById('primary'), target='', label='';
+  if(os==='android'){target=D.apk;label='⬇️ تحميل نسخة أندرويد';document.getElementById('stepsApk').hidden=false;}
+  else if(os==='windows'){target=D.exe;label='⬇️ تحميل نسخة ويندوز';document.getElementById('stepsExe').hidden=false;}
+  else {target=D.web||'./';label='🌐 فتح البرنامج';document.getElementById('stepsIos').hidden=false;}
+  p.textContent=label; p.classList.remove('off');
+  if(!target){p.textContent=label+' (الرابط لسه مش متضاف)';p.classList.add('off');p.removeAttribute('href');return;}
+  p.href=target; if(target!==(D.web||'./')){p.target='_blank';p.rel='noopener';}
+  // start automatically after a few seconds (add ?stay=1 to the link to stop this)
+  if((os==='android'||os==='windows')&&!q.has('stay')){var n=4,cd=document.getElementById('cd');(function tick(){cd.textContent='هيبدأ التحميل تلقائيًا بعد '+n+' ثواني...';if(n--<=0){location.href=target;cd.textContent='لو التحميل ماحصلش اضغط الزر فوق.';return;}setTimeout(tick,1000);})();}
+})();
+</script></body></html>

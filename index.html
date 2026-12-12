@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ACT Manager — إدارة متكاملة لمحل الموبايلات</title>
+<meta name="description" content="ACT Manager: برنامج متكامل لإدارة محلات الموبايلات — أجهزة، مبيعات، مشتريات، صيانة، إكسسوارات، أقساط، باركود وتقارير. يعمل على ويندوز وأندرويد وآيفون وماك.">
+<meta name="theme-color" content="#04060c">
+<link rel="icon" href="assets/logo-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#04060c;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.1);--txt:#f1f5fc;--mut:#98a8c2;--b1:#2563eb;--b2:#38bdf8;--v:#8b5cf6;--ok:#34d399}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{background:var(--bg);color:var(--txt);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.8;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1200px,92vw);margin-inline:auto;position:relative}
+/* aurora */
+.aurora{position:fixed;inset:0;z-index:-2;overflow:hidden;background:radial-gradient(1200px 700px at 50% -10%,#0b1a3a,transparent 70%),var(--bg)}
+.aurora i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;animation:drift 18s ease-in-out infinite alternate}
+.aurora i:nth-child(1){width:520px;height:520px;background:#2563eb;top:-120px;right:-80px}
+.aurora i:nth-child(2){width:460px;height:460px;background:#8b5cf6;top:240px;left:-120px;animation-duration:22s;opacity:.4}
+.aurora i:nth-child(3){width:420px;height:420px;background:#06b6d4;top:900px;right:12%;animation-duration:26s;opacity:.3}
+@keyframes drift{to{transform:translate(60px,40px) scale(1.15)}}
+.grid-bg{position:fixed;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 80% 60% at 50% 20%,#000,transparent)}
+/* nav */
+header.nav{position:fixed;top:14px;inset-inline:0;z-index:60;display:flex;justify-content:center;padding:0 14px}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:20px;width:min(980px,100%);padding:9px 12px 9px 16px;border-radius:22px;background:rgba(10,14,24,.62);backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px}
+.brand img{width:36px;height:36px;border-radius:11px;box-shadow:0 0 18px rgba(56,189,248,.5)}
+.nav nav{display:flex;gap:26px;color:var(--mut);font-size:14.5px;font-weight:600}
+.nav nav a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 22px;border-radius:14px;font-weight:800;font-size:15px;border:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--b1),var(--b2));box-shadow:0 10px 30px rgba(37,99,235,.45),inset 0 1px 0 rgba(255,255,255,.35);font-family:inherit;position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);animation:shine 3.6s infinite}
+@keyframes shine{to{left:130%}}
+/* hero */
+.hero{padding:140px 0 30px;text-align:center}
+.pill{display:inline-flex;align-items:center;gap:9px;padding:7px 16px;border-radius:99px;font-size:13.5px;font-weight:700;color:#bfe3ff;background:linear-gradient(#0a1020,#0a1020) padding-box,linear-gradient(120deg,#2563eb,#38bdf8,#8b5cf6) border-box;border:1px solid transparent}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px var(--ok);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{transform:scale(1.5);opacity:.6}}
+h1{font-size:clamp(34px,6.4vw,76px);line-height:1.18;margin:22px auto 18px;font-weight:900;max-width:960px;letter-spacing:-.5px}
+.grad{background:linear-gradient(120deg,#38bdf8 10%,#a5b4fc 50%,#c084fc 90%);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% auto;animation:gl 6s linear infinite}
+@keyframes gl{to{background-position:200% center}}
+.lead{color:var(--mut);font-size:clamp(15px,2vw,19px);max-width:680px;margin:0 auto}
+.cta-row{margin-top:34px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.main-dl{display:inline-flex;align-items:center;gap:14px;padding:16px 30px 16px 26px;border-radius:20px;font-size:18px;font-weight:900;color:#fff;background:linear-gradient(135deg,#2563eb,#38bdf8);box-shadow:0 18px 50px rgba(37,99,235,.55),inset 0 1px 0 rgba(255,255,255,.4);transition:.25s;position:relative;overflow:hidden}
+.main-dl:hover{transform:translateY(-3px) scale(1.02)}
+.main-dl svg{width:30px;height:30px}
+.main-dl small{display:block;font-size:12px;font-weight:600;opacity:.85;line-height:1.3}
+.dock{display:flex;gap:10px;padding:10px;border-radius:24px;background:rgba(255,255,255,.05);border:1px solid var(--line);backdrop-filter:blur(14px)}
+.pf{position:relative;display:flex;align-items:center;gap:10px;padding:12px 20px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid transparent;cursor:pointer;color:var(--txt);font-family:inherit;font-size:15px;font-weight:800;transition:.22s}
+.pf:hover{background:rgba(255,255,255,.1);border-color:rgba(56,189,248,.5);transform:translateY(-3px);box-shadow:0 12px 28px rgba(37,99,235,.3)}
+.pf svg{width:28px;height:28px;flex:0 0 28px}
+.pf small{display:block;font-size:11.5px;color:var(--mut);font-weight:600;line-height:1.3}
+.pf .me-b{display:none;position:absolute;top:-11px;inset-inline:0;margin-inline:auto;width:max-content;font-size:10.5px;font-weight:900;background:var(--ok);color:#052e1c;padding:1px 10px;border-radius:99px}
+.pf.me{border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.07)}
+.pf.me .me-b{display:block}
+.trust{margin-top:14px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center;color:var(--mut);font-size:13px}
+.trust span::before{content:"✓ ";color:var(--ok);font-weight:900}
+/* showcase */
+.stage{position:relative;margin:60px auto 0;height:600px;perspective:1600px}
+.laptop{position:absolute;inset-inline:0;margin-inline:auto;top:20px;width:min(820px,94%);z-index:1}
+.lp-screen{border-radius:18px 18px 4px 4px;border:9px solid #1a2130;border-bottom-width:14px;background:#000;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.65),0 0 80px rgba(37,99,235,.25);aspect-ratio:1366/800}
+.lp-screen img{width:100%;height:100%;object-fit:cover;object-position:top}
+.lp-base{height:16px;margin-inline:-2%;border-radius:0 0 22px 22px;background:linear-gradient(#2a3447,#121826)}
+.phone{position:absolute;width:210px;aspect-ratio:390/844;border-radius:34px;border:7px solid #1b2230;background:#000;overflow:hidden;box-shadow:0 36px 80px rgba(0,0,0,.7),0 0 70px rgba(139,92,246,.3);z-index:3}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top}
+.phone.l{inset-inline-start:2%;top:150px;transform:rotate(-7deg);animation:fl 7s ease-in-out infinite}
+.phone.r{inset-inline-end:2%;top:210px;transform:rotate(7deg);animation:fl 8s ease-in-out infinite reverse}
+@keyframes fl{50%{translate:0 -16px}}
+.chip{position:absolute;z-index:4;padding:10px 16px;border-radius:16px;background:rgba(14,20,34,.85);backdrop-filter:blur(12px);border:1px solid var(--line);font-size:13.5px;font-weight:800;box-shadow:0 14px 34px rgba(0,0,0,.5);animation:fl 6s ease-in-out infinite}
+.chip b{display:block;font-size:11.5px;color:var(--mut);font-weight:600}
+.chip.c1{top:60px;inset-inline-start:6%}.chip.c2{top:330px;inset-inline-end:3%;animation-delay:-2s}.chip.c3{top:470px;inset-inline-start:24%;animation-delay:-4s}
+/* marquee */
+.marq{margin-top:20px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);padding:20px 0}
+.mq{display:flex;gap:14px;width:max-content;animation:mq 38s linear infinite}
+.marq:hover .mq{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(50%)}}
+.mq span{white-space:nowrap;padding:10px 20px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14.5px;color:#cfdaec}
+/* sections */
+section.blk{padding:90px 0 10px}
+.sh{text-align:center;margin-bottom:46px}
+.sh .kick{color:var(--b2);font-weight:800;font-size:13.5px;letter-spacing:.5px}
+.sh h2{font-size:clamp(28px,4.4vw,48px);font-weight:900;margin:8px 0;line-height:1.25}
+.sh p{color:var(--mut);max-width:640px;margin:0 auto}
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.bc{position:relative;border-radius:26px;padding:26px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);overflow:hidden;transition:.3s}
+.bc::before{content:"";position:absolute;inset:0;background:radial-gradient(400px 200px at var(--mx,80%) var(--my,0%),rgba(56,189,248,.14),transparent 60%);opacity:0;transition:.3s}
+.bc:hover{transform:translateY(-5px);border-color:rgba(56,189,248,.45)}
+.bc:hover::before{opacity:1}
+.bc h3{font-size:21px;margin:12px 0 4px}
+.bc p{color:var(--mut);font-size:14.5px;max-width:420px}
+.ico{width:54px;height:54px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:27px;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}
+.sts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.sts em{font-style:normal;padding:6px 14px;border-radius:99px;font-size:13px;font-weight:800;border:1px solid}
+.st-a{color:#34d399;border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.1)}
+.st-b{color:#fbbf24;border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.1)}
+.st-c{color:#94a3b8;border-color:rgba(148,163,184,.5);background:rgba(148,163,184,.1)}
+.st-d{color:#fb7185;border-color:rgba(251,113,133,.5);background:rgba(251,113,133,.1)}
+.scan{position:relative;margin-top:16px;height:92px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;gap:3px;overflow:hidden}
+.scan b{display:block;width:3px;background:#111;border-radius:1px}
+.scan::after{content:"";position:absolute;inset-inline:0;height:3px;background:#ef4444;box-shadow:0 0 14px #ef4444;animation:sc 2.2s ease-in-out infinite}
+@keyframes sc{0%,100%{top:8%}50%{top:88%}}
+.bars{display:flex;align-items:flex-end;gap:9px;height:96px;margin-top:16px}
+.bars i{flex:1;border-radius:8px 8px 3px 3px;background:linear-gradient(#38bdf8,#2563eb);animation:grow 1.4s ease-out both;transform-origin:bottom}
+@keyframes grow{from{transform:scaleY(.05)}}
+.prog{margin-top:16px;display:grid;gap:10px}
+.prog div{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.prog div i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8b5cf6,#38bdf8)}
+.tgl{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.tgl span{padding:8px 16px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:700;font-size:13.5px}
+/* tools */
+.tools{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.tl{border-radius:22px;padding:20px 10px 16px;text-align:center;background:var(--card);border:1px solid var(--line);transition:.25s}
+.tl:hover{transform:translateY(-6px) scale(1.03);border-color:rgba(56,189,248,.5);box-shadow:0 18px 40px rgba(37,99,235,.25)}
+.tl i{display:flex;width:56px;height:56px;border-radius:17px;align-items:center;justify-content:center;font-size:27px;font-style:normal;margin:0 auto 10px;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.tl b{display:block;font-size:14.5px}.tl small{color:var(--mut);font-size:12px}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+.sp{position:relative;border-radius:26px;padding:28px 24px;background:var(--card);border:1px solid var(--line)}
+.sp::before{counter-increment:s;content:counter(s);position:absolute;top:-18px;inset-inline-start:24px;width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#2563eb,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:900;box-shadow:0 10px 24px rgba(37,99,235,.5)}
+.sp h3{margin:10px 0 4px;font-size:19px}.sp p{color:var(--mut);font-size:14.5px}
+/* dl big */
+.dlbox{position:relative;border-radius:36px;padding:56px 24px;text-align:center;overflow:hidden;background:radial-gradient(700px 300px at 50% 0%,rgba(37,99,235,.45),transparent 70%),linear-gradient(160deg,#0c1426,#070b15);border:1px solid rgba(56,189,248,.3);box-shadow:0 40px 100px rgba(37,99,235,.2)}
+.dlbox h2{font-size:clamp(26px,4vw,44px);font-weight:900}
+.dlbox p{color:var(--mut);margin-top:6px}
+.dlgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:860px;margin:34px auto 0}
+.big{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 10px 20px;border-radius:24px;background:rgba(255,255,255,.05);border:1px solid var(--line);cursor:pointer;color:var(--txt);font-family:inherit;transition:.25s}
+.big:hover{transform:translateY(-8px);border-color:rgba(56,189,248,.65);box-shadow:0 22px 50px rgba(37,99,235,.35);background:rgba(255,255,255,.09)}
+.big svg{width:52px;height:52px}.big b{font-size:17px}.big small{color:var(--mut);font-size:12.5px}
+.big .me-b{display:none;position:absolute;top:-11px;inset-inline:0;margin-inline:auto;width:max-content;font-size:11px;font-weight:900;background:var(--ok);color:#052e1c;padding:2px 12px;border-radius:99px}
+.big.me{border-color:rgba(52,211,153,.7)}.big.me .me-b{display:block}
+/* faq */
+.faq{max-width:820px;margin-inline:auto;display:grid;gap:12px}
+details{border-radius:20px;background:var(--card);border:1px solid var(--line);padding:6px 22px}
+summary{cursor:pointer;list-style:none;padding:16px 0;font-weight:800;font-size:16.5px;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--b2);font-size:24px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--mut);padding:0 0 18px;font-size:15px}
+footer{padding:50px 0 40px;text-align:center;color:var(--mut);font-size:13.5px;margin-top:70px;border-top:1px solid var(--line)}
+footer .brand{justify-content:center;margin-bottom:8px;color:#fff}
+/* reveal */
+.rv{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s ease}
+.rv.in{opacity:1;transform:none}
+/* modal */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.on{display:flex}
+.sheet{width:min(450px,100%);background:#0c1220;border:1px solid var(--line);border-radius:26px;padding:26px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.sheet h3{margin-bottom:14px;font-size:21px}
+.sheet ol{padding-inline-start:22px;color:#cfdaec;display:grid;gap:10px}
+.sheet .x{position:absolute;top:12px;inset-inline-start:14px;background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+.sheet .btn{width:100%;margin-top:18px}
+@media(max-width:980px){.nav nav{display:none}.bento{grid-template-columns:repeat(2,1fr)}.s2,.s3,.s4{grid-column:span 2}.tools{grid-template-columns:repeat(3,1fr)}.steps{grid-template-columns:1fr;gap:30px}.stage{height:480px}.phone{width:150px}.phone.l{top:200px}.phone.r{top:230px}.chip{display:none}}
+@media(max-width:620px){.hero{padding-top:112px}.dock{flex-wrap:wrap;justify-content:center}.pf{padding:10px 14px}.dlgrid{grid-template-columns:repeat(2,1fr)}.tools{grid-template-columns:repeat(2,1fr)}.bento{grid-template-columns:1fr}.s2,.s3,.s4{grid-column:span 1}.stage{height:400px}.laptop{width:100%}.phone{width:120px;border-width:5px;border-radius:24px}.phone.l{top:170px}.phone.r{top:190px}.main-dl{width:92%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i></div><div class="grid-bg"></div>
+
+<header class="nav"><div class="nav-in">
+  <a class="brand" href="#top"><img src="assets/logo-192.png" alt="ACT"> ACT Manager</a>
+  <nav><a href="#features">المميزات</a><a href="#tools">الأدوات</a><a href="#how">التثبيت</a><a href="#faq">أسئلة</a></nav>
+  <a class="btn" href="#download">⬇ حمّل الآن</a>
+</div></header>
+
+<main id="top">
+<section class="hero"><div class="wrap">
+  <span class="pill"><i></i> يعمل أونلاين وأوفلاين • مزامنة تلقائية</span>
+  <h1>إدارة <span class="grad">محل الموبايلات</span><br>بشكل أذكى وأسرع</h1>
+  <p class="lead">منظومة متكاملة للأجهزة والمبيعات والمشتريات والصيانة والإكسسوارات والأقساط والعاملين والتقارير — على الموبايل واللابتوب، في برنامج واحد.</p>
+
+  <div class="cta-row">
+    <a class="main-dl" id="main-dl" data-pf="windows" href="https://www.mediafire.com/file/3jggsa6xpof96oi/ACT+Manager.exe/file" target="_blank" rel="noopener">
+      <svg viewBox="0 0 48 48"><path fill="#fff" d="M4 8.5 21 6v16H4zM23 5.7 44 3v19H23zM4 25h17v16L4 38.5zM23 25h21v20l-21-3z"/></svg>
+      <span>حمّل لويندوز<small>ملف تثبيت مباشر (.exe)</small></span>
+    </a>
+    <div class="dock" data-dl>
+      <button class="pf" data-pf="android" type="button"><span class="me-b">جهازك</span><svg viewBox="0 0 48 48"><path fill="#34d399" d="M12 17h24v18a3 3 0 0 1-3 3h-2v6a2.5 2.5 0 0 1-5 0v-6h-4v6a2.5 2.5 0 0 1-5 0v-6h-2a3 3 0 0 1-3-3zM6.5 18a2.5 2.5 0 0 1 5 0v10a2.5 2.5 0 0 1-5 0zm30 0a2.5 2.5 0 0 1 5 0v10a2.5 2.5 0 0 1-5 0zM14 15a10 10 0 0 1 20 0z"/></svg><span>أندرويد<small>تثبيت مباشر</small></span></button>
+      <button class="pf" data-pf="ios" type="button"><span class="me-b">جهازك</span><svg viewBox="0 0 48 48"><path fill="#e5e7eb" d="M33.5 25.4c0-4.6 3.8-6.8 4-6.9-2.2-3.2-5.6-3.6-6.8-3.7-2.9-.3-5.6 1.7-7.1 1.7s-3.7-1.6-6.1-1.6c-3.1.1-6 1.8-7.6 4.6-3.3 5.7-.8 14 2.3 18.6 1.5 2.3 3.4 4.8 5.8 4.7 2.3-.1 3.2-1.5 6-1.5s3.6 1.5 6.1 1.4c2.5 0 4.1-2.3 5.6-4.5 1.8-2.6 2.5-5.1 2.5-5.2-.1 0-4.7-1.8-4.7-7.6zM29 11.7c1.3-1.5 2.1-3.6 1.9-5.7-1.8.1-4 1.2-5.3 2.7-1.2 1.3-2.2 3.500-1.9 5.500 2 .2 4-1 5.300-2.500z"/></svg><span>آيفون<small>إضافة للشاشة</small></span></button>
+      <button class="pf" data-pf="mac" type="button"><span class="me-b">جهازك</span><svg viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="24" rx="3" fill="#a5b4fc"/><path fill="#818cf8" d="M2 36h44l-3 4H5z"/></svg><span>ماك<small>تثبيت كتطبيق</small></span></button>
+    </div>
+    <div class="trust"><span>بدون إعلانات</span><span>حفظ تلقائي</span><span>عربي / English</span><span>تحديثات مستمرة</span></div>
+  </div>
+
+  <div class="stage rv">
+    <div class="chip c1">📈 مبيعات اليوم<b>تحديث لحظي</b></div>
+    <div class="chip c2">🔔 تذكير قسط<b>واتساب جاهز</b></div>
+    <div class="chip c3">✅ تم الحفظ<b>مزامنة سحابية</b></div>
+    <div class="phone l"><img src="assets/shot-more.png" alt=""></div>
+    <div class="laptop"><div class="lp-screen"><img src="assets/shot-desktop.png" alt="ACT Manager على الكمبيوتر"></div><div class="lp-base"></div></div>
+    <div class="phone r"><img src="assets/shot-pos.png" alt=""></div>
+  </div>
+</div></section>
+
+<div class="marq"><div class="mq" id="mq"></div></div>
+
+<section class="blk" id="features"><div class="wrap">
+  <div class="sh rv"><div class="kick">المميزات</div><h2>كل ما يحتاجه محلك في مكان واحد</h2><p>أقسام مترابطة بتتحدّث مع بعض لحظيًا — من أول جهاز يدخل لحد آخر فاتورة.</p></div>
+  <div class="bento">
+    <div class="bc s4 rv"><div class="ico" style="background:linear-gradient(135deg,#2563eb,#38bdf8)">📱</div><h3>إدارة الأجهزة</h3><p>بيع، مشتريات، مستعمل وجديد — وكل جهاز له حالته وصورته وبياناته.</p><div class="sts"><em class="st-a">متاح</em><em class="st-b">محجوز</em><em class="st-c">مباع</em><em class="st-d">🔧 صيانة</em></div></div>
+    <div class="bc s2 rv"><div class="ico" style="background:linear-gradient(135deg,#ea580c,#fbbf24)">🏷️</div><h3>باركود بالكاميرا</h3><p>امسح أي صنف أو IMEI، واطبع ملصق الأسعار.</p><div class="scan" id="bcode"></div></div>
+    <div class="bc s2 rv"><div class="ico" style="background:linear-gradient(135deg,#16a34a,#86efac)">📊</div><h3>تقارير وأرباح</h3><p>يومي وأسبوعي وبالصنف.</p><div class="bars"><i style="height:38%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:80%"></i><i style="height:66%"></i><i style="height:94%"></i><i style="height:74%"></i></div></div>
+    <div class="bc s2 rv"><div class="ico" style="background:linear-gradient(135deg,#7c3aed,#c084fc)">💳</div><h3>الأقساط والتذكيرات</h3><p>جداول ومتابعة وتنبيه للعميل.</p><div class="prog"><div><i style="width:82%"></i></div><div><i style="width:55%"></i></div><div><i style="width:30%"></i></div></div></div>
+    <div class="bc s2 rv"><div class="ico" style="background:linear-gradient(135deg,#0f766e,#2dd4bf)">☁️</div><h3>يشتغل أوفلاين</h3><p>اشتغل من غير نت، وكل حاجة بتتزامن أول ما النت يرجع.</p><div class="tgl"><span>🟢 متصل</span><span>⚡ مزامنة</span></div></div>
+    <div class="bc s2 rv"><div class="ico" style="background:linear-gradient(135deg,#475569,#94a3b8)">🌗</div><h3>عربي + English</h3><p>وضع فاتح وغامق ومناسب لكل الشاشات.</p><div class="tgl"><span>العربية</span><span>English</span><span>🌙 / ☀️</span></div></div>
+    <div class="bc s2 rv"><div class="ico" style="background:linear-gradient(135deg,#be123c,#fb7185)">👨‍💼</div><h3>العاملين والأهداف</h3><p>حضور، مرتبات، أهداف وعمولات لكل موظف.</p></div>
+    <div class="bc s2 rv"><div class="ico" style="background:linear-gradient(135deg,#0f766e,#2dd4bf)">🏦</div><h3>الخزنة والمحفظة</h3><p>إيداع وسحب ومصروفات وإقفال يومي بملخص دقيق.</p></div>
+  </div>
+</div></section>
+
+<section class="blk" id="tools"><div class="wrap">
+  <div class="sh rv"><div class="kick">الأدوات الذكية</div><h2>أدوات بتوفّر ساعات من الشغل</h2><p>كلها على بعد لمسة من قائمة «المزيد».</p></div>
+  <div class="tools">
+    <div class="tl rv"><i style="background:linear-gradient(135deg,#ea580c,#fbbf24)">🛒</i><b>بيع سريع</b><small>شاشة كاشير</small></div>
+    <div class="tl rv"><i style="background:linear-gradient(135deg,#0891b2,#22d3ee)">🕘</i><b>الورديات</b><small>تسليم الدرج</small></div>
+    <div class="tl rv"><i style="background:linear-gradient(135deg,#7c3aed,#c084fc)">🤖</i><b>المساعد الذكي</b><small>اسأل بالمصري</small></div>
+    <div class="tl rv"><i style="background:linear-gradient(135deg,#0ea5e9,#6366f1)">🪪</i><b>جواز الجهاز</b><small>تاريخ أي IMEI</small></div>
+    <div class="tl rv"><i style="background:linear-gradient(135deg,#059669,#34d399)">🔍</i><b>فحص الجهاز</b><small>تقييم من 100</small></div>
+    <div class="tl rv"><i style="background:linear-gradient(135deg,#a21caf,#e879f9)">🔄</i><b>المقايضة</b><small>جهاز بجهاز</small></div>
+    <div class="tl rv"><i style="background:linear-gradient(135deg,#2563eb,#38bdf8)">💳</i><b>الأقساط</b><small>جداول ومتابعة</small></div>
+    <div class="tl rv"><i style="background:linear-gradient(135deg,#16a34a,#86efac)">📈</i><b>تقرير الأرباح</b><small>يومي وأسبوعي</small></div>
+    <div class="tl rv"><i style="background:linear-gradient(135deg,#dc2626,#fb923c)">🔔</i><b>التذكيرات</b><small>واتساب جاهز</small></div>
+    <div class="tl rv"><i style="background:linear-gradient(135deg,#d97706,#facc15)">🎯</i><b>الأهداف والعمولات</b><small>هدف لكل موظف</small></div>
+    <div class="tl rv"><i style="background:linear-gradient(135deg,#1d4ed8,#60a5fa)">📦</i><b>الجرد والملصقات</b><small>باركود وطباعة</small></div>
+    <div class="tl rv"><i style="background:linear-gradient(135deg,#475569,#94a3b8)">💾</i><b>نسخة احتياطية</b><small>استعادة وExcel</small></div>
+  </div>
+</div></section>
+
+<section class="blk" id="how"><div class="wrap">
+  <div class="sh rv"><div class="kick">ابدأ في دقيقة</div><h2>ثلاث خطوات وتشتغل</h2></div>
+  <div class="steps">
+    <div class="sp rv"><h3>اختار جهازك</h3><p>ويندوز، أندرويد، آيفون أو ماك — كل منصة ليها زرار تثبيت.</p></div>
+    <div class="sp rv"><h3>ثبّت بضغطة</h3><p>ملف تثبيت للويندوز، وتثبيت مباشر للأندرويد والماك، وخطوتين للآيفون.</p></div>
+    <div class="sp rv"><h3>سجّل وابدأ</h3><p>سجّل حسابك مرة واحدة وفضل داخل — البرنامج بيفتكرك.</p></div>
+  </div>
+</div></section>
+
+<section class="blk" id="download"><div class="wrap"><div class="dlbox rv">
+  <h2>جاهز تبدأ؟ <span class="grad">ثبّت ACT Manager</span></h2>
+  <p>اختار منصتك وابدأ إدارة محلك دلوقتي.</p>
+  <div class="dlgrid" data-dl>
+    <a class="big" data-pf="windows" href="https://www.mediafire.com/file/3jggsa6xpof96oi/ACT+Manager.exe/file" target="_blank" rel="noopener"><span class="me-b">جهازك</span><svg viewBox="0 0 48 48"><path fill="#38bdf8" d="M4 8.5 21 6v16H4zM23 5.7 44 3v19H23zM4 25h17v16L4 38.5zM23 25h21v20l-21-3z"/></svg><b>ويندوز</b><small>تحميل مباشر .exe</small></a>
+    <button class="big" data-pf="android" type="button"><span class="me-b">جهازك</span><svg viewBox="0 0 48 48"><path fill="#34d399" d="M12 17h24v18a3 3 0 0 1-3 3h-2v6a2.5 2.5 0 0 1-5 0v-6h-4v6a2.5 2.5 0 0 1-5 0v-6h-2a3 3 0 0 1-3-3zM6.5 18a2.5 2.5 0 0 1 5 0v10a2.5 2.5 0 0 1-5 0zm30 0a2.5 2.5 0 0 1 5 0v10a2.5 2.5 0 0 1-5 0zM14 15a10 10 0 0 1 20 0z"/></svg><b>أندرويد</b><small>تثبيت مباشر</small></button>
+    <button class="big" data-pf="ios" type="button"><span class="me-b">جهازك</span><svg viewBox="0 0 48 48"><path fill="#e5e7eb" d="M33.5 25.4c0-4.6 3.8-6.8 4-6.9-2.2-3.2-5.6-3.6-6.8-3.7-2.9-.3-5.6 1.7-7.1 1.7s-3.7-1.6-6.1-1.6c-3.1.1-6 1.8-7.6 4.6-3.3 5.7-.8 14 2.3 18.6 1.5 2.3 3.4 4.8 5.8 4.7 2.3-.1 3.2-1.5 6-1.5s3.6 1.5 6.1 1.4c2.5 0 4.1-2.3 5.6-4.5 1.8-2.6 2.5-5.1 2.5-5.2-.1 0-4.7-1.8-4.7-7.6zM29 11.7c1.3-1.5 2.1-3.6 1.9-5.7-1.8.1-4 1.2-5.3 2.7-1.2 1.3-2.2 3.5-1.9 5.5 2 .2 4-1 5.3-2.5z"/></svg><b>آيفون</b><small>إضافة للشاشة الرئيسية</small></button>
+    <button class="big" data-pf="mac" type="button"><span class="me-b">جهازك</span><svg viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="24" rx="3" fill="#a5b4fc"/><path fill="#818cf8" d="M2 36h44l-3 4H5z"/></svg><b>ماك</b><small>تثبيت كتطبيق</small></button>
+  </div>
+</div></div></section>
+
+<section class="blk" id="faq"><div class="wrap">
+  <div class="sh rv"><div class="kick">أسئلة شائعة</div><h2>عندك سؤال؟</h2></div>
+  <div class="faq">
+    <details class="rv"><summary>هل البرنامج بيشتغل من غير إنترنت؟</summary><p>أيوه، تقدر تشتغل أوفلاين وبياناتك بتتحفظ على جهازك، وأول ما النت يرجع بتتزامن تلقائيًا.</p></details>
+    <details class="rv"><summary>إزاي أثبّته على الآيفون؟</summary><p>افتح الموقع من Safari، اضغط زر المشاركة، واختر «إضافة إلى الشاشة الرئيسية». هتلاقي الأيقونة جنب باقي تطبيقاتك.</p></details>
+    <details class="rv"><summary>هل لازم أسجّل كل مرة أفتح فيها؟</summary><p>لا، بتسجّل مرة واحدة والبرنامج بيفتكرك ويفتح على طول على الشاشة الرئيسية.</p></details>
+    <details class="rv"><summary>يشتغل على كام جهاز؟</summary><p>بنفس الحساب تقدر تفتحه على الموبايل واللابتوب، وبياناتك بتتزامن بينهم.</p></details>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><div class="brand"><img src="assets/logo-192.png" alt=""> ACT Manager</div>إدارة متكاملة.. لخدمة أسرع وأدق<br>© <span id="yr"></span> جميع الحقوق محفوظة</div></footer>
+
+<div class="modal" id="m"><div class="sheet"><button class="x" data-close aria-label="إغلاق">✕</button><h3 id="mt"></h3><ol id="ml"></ol><a class="btn" id="mgo" href="app/index.html" style="display:none">فتح التطبيق</a></div></div>
+
+<script>
+(function(){
+  var APP='app/index.html', ua=navigator.userAgent||'', deferred=null;
+  document.getElementById('yr').textContent=new Date().getFullYear();
+  var os=/Windows/i.test(ua)?'windows':/Android/i.test(ua)?'android':/iPhone|iPad|iPod/i.test(ua)||(/Mac/i.test(ua)&&navigator.maxTouchPoints>1)?'ios':/Mac/i.test(ua)?'mac':'';
+  if(os)document.querySelectorAll('.pf[data-pf="'+os+'"],.big[data-pf="'+os+'"]').forEach(function(e){e.classList.add('me')});
+  // marquee
+  var items=['📱 الأجهزة','🛒 المبيعات','📦 المشتريات','🎧 الإكسسوارات','🔧 الصيانة','👥 العملاء','👨‍💼 العاملين','🏦 الخزنة','📊 التقارير','💳 الأقساط','🪪 جواز الجهاز','🔍 فحص الجهاز','🔄 المقايضة','🏷️ الباركود','🤖 المساعد الذكي','💾 نسخة احتياطية'];
+  var mq=document.getElementById('mq');mq.innerHTML=items.concat(items).map(function(t){return '<span>'+t+'</span>'}).join('');
+  // barcode art
+  var bc=document.getElementById('bcode'),w=[2,4,2,3,5,2,3,2,4,3,2,5,2,3,4,2,3,2,5,3,2,4,2,3];bc.innerHTML=w.map(function(x){return '<b style="width:'+x+'px;height:60%"></b>'}).join('');
+  // reveal
+  var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12}):null;
+  document.querySelectorAll('.rv').forEach(function(el,i){el.style.transitionDelay=(i%4)*70+'ms';io?io.observe(el):el.classList.add('in')});
+  // card glow follows pointer
+  document.querySelectorAll('.bc').forEach(function(c){c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')})});
+  // install
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e});
+  window.addEventListener('appinstalled',function(){deferred=null});
+  var m=document.getElementById('m'),mt=document.getElementById('mt'),ml=document.getElementById('ml'),go=document.getElementById('mgo');
+  function sheet(t,steps){mt.textContent=t;ml.innerHTML=steps.map(function(s){return '<li>'+s+'</li>'}).join('');go.style.display='flex';m.classList.add('on')}
+  document.addEventListener('click',function(e){
+    if(e.target.closest('[data-close]')||e.target===m){m.classList.remove('on');return}
+    var b=e.target.closest('button[data-pf]');if(!b)return;
+    var p=b.dataset.pf;
+    if(p==='ios'){sheet('التثبيت على الآيفون',['افتح الموقع من متصفح <b>Safari</b>.','اضغط زر <b>المشاركة</b> ⬆️ أسفل الشاشة.','اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>إضافة</b>.','هتلاقي أيقونة ACT Manager على شاشتك زي أي تطبيق.']);return}
+    if(deferred){deferred.prompt();deferred.userChoice.finally(function(){deferred=null});return}
+    if(p==='mac'){sheet('التثبيت على الماك',['من <b>Chrome</b> أو <b>Edge</b>: اضغط أيقونة التثبيت ⬇ في شريط العنوان.','من <b>Safari</b>: قائمة <b>File ▸ Add to Dock</b>.','أو افتح التطبيق مباشرة من الزر بالأسفل.']);return}
+    sheet('التثبيت على أندرويد',['افتح الموقع من <b>Chrome</b>.','اضغط قائمة ⋮ ثم <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.','أو افتح التطبيق مباشرة من الزر بالأسفل.']);
+  });
+  go.href=APP;
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>

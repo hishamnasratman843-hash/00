@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>بيانات الفاتورة</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#000;color:#f2f6fc;font-family:Tahoma,Arial,sans-serif;display:flex;justify-content:center;padding:20px 14px}.w{width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px}
+.box{border-radius:20px;padding:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}.head{text-align:center;border:2px solid #38bdf8;background:rgba(56,189,248,.08)}.head .t{font-size:34px}.head h1{margin:6px 0 2px;font-size:20px}.head p{margin:0;color:#9fb0c7;font-size:13px}
+.r{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px}.r:last-child{border:0}.r span{color:#9fb0c7}.ok{color:#34d399}.bad{color:#ff6b7a}
+.note{font-size:12px;color:#fbbf24;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);border-radius:14px;padding:10px 12px;line-height:1.9}</style></head>
+<body><div class="w" id="app"></div>
+<script>
+(function(){
+  var app=document.getElementById('app'); var h=location.hash.slice(1);
+  function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});}
+  var d=null; try{ var b=h.replace(/-/g,'+').replace(/_/g,'/'); while(b.length%4)b+='='; d=JSON.parse(decodeURIComponent(escape(atob(b)))); }catch(x){}
+  if(!d||!d.n){ app.innerHTML='<div class="box head"><div class="t">❓</div><h1>مفيش بيانات فاتورة</h1><p>امسح الكود المطبوع على الفاتورة مرة تانية.</p></div>'; return; }
+  var left=null; if(d.w){ left=Math.floor((new Date(d.w)-new Date())/86400000); }
+  var due=(Number(d.t)||0)-(Number(d.p)||0);
+  app.innerHTML='<div class="box head"><div class="t">🧾</div><h1>فاتورة #'+e(d.n)+'</h1><p>صادرة من <b>'+e(d.s||'')+'</b></p></div>'+
+  '<div class="box"><div class="r"><span>التاريخ</span><b>'+e(d.d)+'</b></div>'+(d.c?'<div class="r"><span>العميل</span><b>'+e(d.c)+'</b></div>':'')+
+  '<div class="r"><span>إجمالي الفاتورة</span><b>'+e(d.t)+' ج</b></div><div class="r"><span>المدفوع</span><b class="ok">'+e(d.p)+' ج</b></div>'+(due>0?'<div class="r"><span>المتبقي</span><b class="bad">'+due+' ج</b></div>':'')+
+  (d.i&&d.i.length?'<div class="r"><span>IMEI</span><b>'+d.i.map(e).join(' · ')+'</b></div>':'')+
+  (d.w?'<div class="r"><span>الضمان</span><b class="'+(left>=0?'ok':'bad')+'">'+(left>=0?'ساري · باقي '+left+' يوم':'انتهى في '+e(d.w))+'</b></div>':'')+'</div>'+
+  '<div class="note">ℹ️ البيانات دي مقروءة من الكود المطبوع على الفاتورة نفسها. للتأكد من الفاتورة ارجع للمحل المُصدِر.</div>';
+})();
+</script></body></html>
