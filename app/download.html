@@ -34,6 +34,8 @@ h1{margin:0;font-size:24px}.sub{color:#9fb0c7;font-size:13.5px;line-height:1.8}
  <div class="card">
   <div class="row"><div class="ic" style="background:linear-gradient(135deg,#7c3aed,#c084fc)">🍎</div><div><b>آيفون / ماك</b><small>بيشتغل من المتصفح كتطبيق</small></div><a id="lnkWeb" href="#">فتح</a></div>
   <ol class="steps" id="stepsIos" hidden><li>افتح الرابط من Safari.</li><li>اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</li></ol>
+  <ol class="steps" id="stepsMac" hidden><li>افتح الرابط من Chrome أو Edge واضغط أيقونة التثبيت ⬇ في شريط العنوان.</li><li>أو من Safari: قائمة File ▸ Add to Dock.</li></ol>
+  <ol class="steps" id="stepsAndroidWeb" hidden><li>افتح الرابط من Chrome.</li><li>اضغط قائمة ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li></ol>
  </div>
  <div class="note">⚠️ بعد التثبيت البرنامج بيحتاج إنترنت في أول فتح. بعد كده بيشتغل من الذاكرة، وأي تحديث بننزله بيوصلك لوحده من غير ما تنزّل نسخة جديدة.</div>
 </div>
@@ -48,13 +50,15 @@ h1{margin:0;font-size:24px}.sub{color:#9fb0c7;font-size:13.5px;line-height:1.8}
   function setLink(id,url){var a=document.getElementById(id); if(url){a.href=url;a.target='_blank';a.rel='noopener';} else {a.textContent='قريبًا';a.removeAttribute('href');a.style.opacity='.5';}}
   setLink('lnkApk',D.apk); setLink('lnkExe',D.exe); var w=document.getElementById('lnkWeb'); w.href=D.web||'./';
   var p=document.getElementById('primary'), target='', label='';
-  if(os==='android'){target=D.apk;label='⬇️ تحميل نسخة أندرويد';document.getElementById('stepsApk').hidden=false;}
+  if(os==='android'&&D.apk){target=D.apk;label='⬇️ تحميل نسخة أندرويد';document.getElementById('stepsApk').hidden=false;}
+  else if(os==='android'){target=D.web||'./';label='📲 فتح البرنامج وتثبيته على أندرويد';document.getElementById('stepsAndroidWeb').hidden=false;}
   else if(os==='windows'){target=D.exe;label='⬇️ تحميل نسخة ويندوز';document.getElementById('stepsExe').hidden=false;}
+  else if(os==='mac'){target=D.web||'./';label='🌐 فتح البرنامج وتثبيته على الماك';document.getElementById('stepsMac').hidden=false;}
   else {target=D.web||'./';label='🌐 فتح البرنامج';document.getElementById('stepsIos').hidden=false;}
   p.textContent=label; p.classList.remove('off');
   if(!target){p.textContent=label+' (الرابط لسه مش متضاف)';p.classList.add('off');p.removeAttribute('href');return;}
   p.href=target; if(target!==(D.web||'./')){p.target='_blank';p.rel='noopener';}
   // start automatically after a few seconds (add ?stay=1 to the link to stop this)
-  if((os==='android'||os==='windows')&&!q.has('stay')){var n=4,cd=document.getElementById('cd');(function tick(){cd.textContent='هيبدأ التحميل تلقائيًا بعد '+n+' ثواني...';if(n--<=0){location.href=target;cd.textContent='لو التحميل ماحصلش اضغط الزر فوق.';return;}setTimeout(tick,1000);})();}
+  if(((os==='android'&&D.apk)||os==='windows')&&!q.has('stay')){var n=4,cd=document.getElementById('cd');(function tick(){cd.textContent='هيبدأ التحميل تلقائيًا بعد '+n+' ثواني...';if(n--<=0){location.href=target;cd.textContent='لو التحميل ماحصلش اضغط الزر فوق.';return;}setTimeout(tick,1000);})();}
 })();
 </script></body></html>

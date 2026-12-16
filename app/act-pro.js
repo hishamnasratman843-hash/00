@@ -23,7 +23,7 @@
   const SALES = () => { try { const api = window.actPhoneManagerSales; return api ? (api.getAllWithRepair ? api.getAllWithRepair() : api.getAll()) : []; } catch (_) { return []; } };
   const PURCH = () => { try { return window.actIndependentPurchases ? window.actIndependentPurchases.get() : []; } catch (_) { return []; } };
   const ACC = () => window.actAccessoryStore;
-  const accItems = () => { try { return ACC() ? ACC().read() : []; } catch (_) { return []; } };
+  const accItems = () => { try { const all = ACC() ? ACC().read() : []; const g = window.actStockGroup, cat = window.actStockCat, C = window.actAccessoryCats; if (!g || !C) return all; return all.filter(x => { const c = C.catOf(x); return cat ? c === cat : C.groupOf(x) === g; }); } catch (_) { return []; } };
   const DEV = () => { try { return window.actData ? window.actData.devices() : []; } catch (_) { return []; } };
   const saleDevices = () => DEV().filter(d => d.section === 'sale' || d.category === 'sale' || d.status === 'البيع');
   const itemsOf = s => (Array.isArray(s.items) && s.items.length) ? s.items : [{ type: 'other', name: s.productName || 'صنف', quantity: 1, unitPrice: num(s.price || s.total), returnedQuantity: num(s.returnedQuantity) }];
@@ -182,7 +182,7 @@
     const box = document.createElement('div'); box.id = 'pro-home'; home.prepend(box);
     const grid = document.querySelector('#home-section .home-grid');
     if (grid && !$('home-purchases')) {
-      [['home-purchases', '📥', 'المشتريات', 'عمليات الشراء والموردين', () => { const n = $('nav-purchases'); if (n) n.click(); }], ['home-accessories', '🎧', 'الإكسسوارات', 'مخزون الإكسسوارات وقطع الغيار', () => { const n = $('more-accessories'); if (n) n.click(); }]].forEach(c => {
+      [['home-purchases', '📥', 'المشتريات', 'عمليات الشراء والموردين', () => { const n = $('nav-purchases'); if (n) n.click(); }], ['home-accessories', '🎧', 'الإكسسوارات', 'مخزون الإكسسوارات', () => { window.actAccessorySetGroup && window.actAccessorySetGroup('acc'); const n = $('more-accessories'); if (n) n.click(); }]].forEach(c => {
         const b = document.createElement('button'); b.id = c[0]; b.className = 'home-card'; b.type = 'button'; b.innerHTML = '<span class="home-card-icon">' + c[1] + '</span><strong>' + c[2] + '</strong><small>' + c[3] + '</small>'; b.addEventListener('click', c[4]); grid.appendChild(b);
       });
     }
@@ -196,6 +196,7 @@
   }
   function runAction(a){
     if (!a) return;
+    if (a.pre) { try { a.pre(); } catch (_) {} }
     if (a.tool) { openTool(a.tool); return; }
     if (a.click) { const el = $(a.click); if (el) el.click(); }
   }
@@ -266,6 +267,7 @@
       ['🕘', 'linear-gradient(135deg,#0891b2,#22d3ee)', 'الورديات وتسليم الدرج', 'فتح وإقفال الوردية والعهدة', { tool: 'shift' }, 'جديد'],
       ['📅', 'linear-gradient(135deg,#475569,#94a3b8)', 'إقفال اليوم', 'ملخص اليوم والسجل', { click: 'more-day-close' }],
       ['🏦', 'linear-gradient(135deg,#059669,#34d399)', 'الخزنة والمحفظة', 'الإيداع والسحب والمصروفات', { click: 'more-safe' }],
+      ['🗓️', 'linear-gradient(135deg,#1d4ed8,#38bdf8)', 'سجل العمليات', 'كل اللي حصل في أي يوم', { tool: 'daylog' }, 'جديد'],
       ['📥', 'linear-gradient(135deg,#ea580c,#fbbf24)', 'المشتريات والموردين', 'عمليات الشراء', { click: 'nav-purchases' }]]],
     ['🤖 أدوات ذكية', [
       ['🤖', 'linear-gradient(135deg,#7c3aed,#c084fc)', 'المساعد الذكي', 'اسأل عن محلك بالمصري', { tool: 'ask' }, 'جديد'],
@@ -280,12 +282,15 @@
       ['📊', 'linear-gradient(135deg,#ea580c,#fbbf24)', 'تقارير المحل', 'ملخصات عامة', { click: 'more-reports' }]]],
     ['👨‍🔧 الفريق والصيانة', [
       ['🔧', 'linear-gradient(135deg,#db2777,#fb7185)', 'العملاء والصيانة', 'متابعة أجهزة الصيانة', { click: 'more-maintenance' }],
+      ['📒', 'linear-gradient(135deg,#be123c,#fb7185)', 'سجل الصيانة', 'مين استلم الأجهزة وإيه اتغيّر', { tool: 'mlog' }, 'جديد'],
+      ['👷', 'linear-gradient(135deg,#0f766e,#2dd4bf)', 'عمّال اليومية', 'حضور وسلف وحساب اليوم', { tool: 'workers' }, 'جديد'],
       ['👥', 'linear-gradient(135deg,#7c3aed,#c084fc)', 'العاملين', 'حضور ومرتبات', { click: 'more-employees' }],
       ['🎯', 'linear-gradient(135deg,#ea580c,#fbbf24)', 'الأهداف والعمولات', 'هدف شهري لكل موظف', { tool: 'targets' }, 'جديد'],
       ['🎓', 'linear-gradient(135deg,#0891b2,#22d3ee)', 'مركز التدريب', 'مدربين وطلاب', { click: 'more-training' }]]],
     ['📦 المخزون والنظام', [
-      ['🎧', 'linear-gradient(135deg,#0891b2,#22d3ee)', 'الإكسسوارات وقطع الغيار', '9 أقسام', { click: 'more-accessories' }],
-      ['📦', 'linear-gradient(135deg,#2563eb,#38bdf8)', 'الجرد وملصقات الأسعار', 'باركود وطباعة', { tool: 'stock' }, 'جديد'],
+      ['🎧', 'linear-gradient(135deg,#0891b2,#22d3ee)', 'الإكسسوارات', 'جرابات • جلاس • سماعات • شواحن • كابلات', { click: 'more-accessories', pre: () => { window.actStockGroup = ''; window.actAccessorySetGroup && window.actAccessorySetGroup('acc'); } }],
+      ['🔩', 'linear-gradient(135deg,#7c3aed,#c084fc)', 'قطع الغيار', 'بطاريات • شاشات • فلاتات • سوكت • شاسيه', { click: 'more-accessories', pre: () => { window.actStockGroup = ''; window.actAccessorySetGroup && window.actAccessorySetGroup('parts'); } }, 'جديد'],
+      ['📦', 'linear-gradient(135deg,#2563eb,#38bdf8)', 'الجرد وملصقات الأسعار', 'باركود وطباعة', { tool: 'stock', pre: () => { window.actStockGroup = ''; window.actStockCat = ''; } }, 'جديد'],
       ['💾', 'linear-gradient(135deg,#059669,#34d399)', 'نسخة احتياطية وتصدير', 'ملف استعادة وExcel', { tool: 'backup' }, 'جديد'],
         ['⚙️', 'linear-gradient(135deg,#475569,#94a3b8)', 'الإعدادات', 'إعدادات النظام', { click: 'more-settings' }]]]
   ];

@@ -7362,6 +7362,8 @@ function prepareMaintenanceSearch() {
 function openMaintenanceDeviceForm(
     defaultSection
 ) {
+    // ACT MAINT: نموذج الاستلام الجديد (act-maint.js)
+    if (typeof window.actMaintOpenForm === "function") { window.actMaintOpenForm(defaultSection); return; }
 
     const existing =
         document.getElementById(
@@ -7941,9 +7943,6 @@ saveDevices();
 // تحديث تنبيهات حالة المحل فورًا
 renderShopNotifications();
 
-
-// ACT REPAIR PRO: بيانات الصيانة الإضافية + الفاتورة + المخزن
-try { if (window.actRepairOnCreate) window.actRepairOnCreate(device, modal); } catch (repairHookError) { console.error("actRepairOnCreate", repairHookError); }
 
 // إغلاق النافذة
 modal.remove();
@@ -9119,7 +9118,7 @@ function updateMaintenanceStatus(
     }
 
 
-    const actRepairOldStatus = device.category;
+    const actOldStatus = normalizeMaintenanceStatus(device);
 
     device.category =
         newStatus;
@@ -9132,7 +9131,9 @@ function updateMaintenanceStatus(
             newStatus
         ];
 
-try { if (window.actRepairOnStatus) window.actRepairOnStatus(device, actRepairOldStatus, newStatus); } catch (repairHookError) { console.error("actRepairOnStatus", repairHookError); }
+    // ACT MAINT: سجل التغييرات + واتساب العميل + حساب الربح عند التسليم
+    try { if (typeof window.actMaintOnStatus === "function") window.actMaintOnStatus(device, actOldStatus, newStatus); } catch (maintError) { console.error("actMaintOnStatus", maintError); }
+
 saveDevices();
     // تحديث رابط المتابعة العام بعد تغيير حالة الجهاز.
     syncPublicRepairTracking(device).catch(error => console.error("Repair tracking update failed:", error));
@@ -16296,7 +16297,14 @@ if (walletCancelOperation) {
         printHistory: 
             printSalesHistory,
         getAll: () => salesData.slice(),
-        getAllWithRepair: () => salesData.slice().concat((typeof window.actRepairVirtualSales === "function") ? window.actRepairVirtualSales() : []),
+        nextInvoiceNumber: () => getNextInvoiceNumber(),
+        addExternal: function (sale) {
+            if (!sale || typeof sale !== "object") return false;
+            salesData.unshift(sale);
+            saveSalesData();
+            try { renderSalesHistory(); renderSalesReports(); } catch (error) {}
+            return true;
+        },
         returnFromInvoice: applySalesReturn,
         update: function (id, mutator) {
             const sale = salesData.find(item => String(item.id) === String(id));
@@ -20804,6 +20812,7 @@ function saveActNotifications() {
 // إضافة إشعار جديد
 function addNotificationFromOperation(operation) {
     if (!operation) return;
+    try { if (typeof window.actLogOperation === "function") window.actLogOperation(operation); } catch (logError) {}
 
     loadActNotifications();
 
@@ -25305,16 +25314,65 @@ document.getElementById("manual-day-close-button")?.addEventListener("click", fu
     { id: 'glass', label: 'واقي شاشة (جلاس)', icon: '🛡️', grad: 'linear-gradient(135deg,#4f46e5,#818cf8)', add: 'إضافة واقي شاشة', fields: [{ k: 'kind', label: 'النوع', chips: ['عادي', '9D', 'خصوصية', 'سيراميك'] }] },
     { id: 'misc', label: 'إكسسوارات متنوعة', icon: '📦', grad: 'linear-gradient(135deg,#64748b,#94a3b8)', add: 'إضافة إكسسوار', fields: [] }
   ];
-  const catById = id => CATS.find(c => c.id === id) || CATS[CATS.length - 1];
+  // ACT SPLIT: تقسيم المخزون لقسمين مستقلين — الإكسسوارات / قطع الغيار
+  const G = (id, label, icon, c1, c2, add, fields) => ({ id: id, label: label, icon: icon, grad: 'linear-gradient(135deg,' + c1 + ',' + c2 + ')', add: add, fields: fields || [] });
+  CATS.push(
+    G('speakers', 'سماعات كبيرة / سبيكر', '🔊', '#0ea5e9', '#6366f1', 'إضافة سبيكر', [{ k: 'kind', label: 'النوع', chips: ['بلوتوث', 'سلك', 'ساوند بار', 'ميكروفون'] }]),
+    G('cables', 'كابلات', '🔌', '#16a34a', '#86efac', 'إضافة كابل', [{ k: 'plug', label: 'نوع الوصلة', chips: ['Type-C', 'Lightning', 'Micro USB', 'OTG'] }]),
+    G('powerbanks', 'باور بانك', '🪫', '#d97706', '#facc15', 'إضافة باور بانك', [{ k: 'capacity', label: 'السعة (mAh)', text: '🔋 مثال: 10000' }]),
+    G('holders', 'حوامل وستاندات', '📲', '#7c3aed', '#c084fc', 'إضافة حامل / ستاند'),
+    G('memory', 'ميموري وفلاشات', '💾', '#475569', '#94a3b8', 'إضافة ميموري', [{ k: 'size', label: 'السعة', chips: ['16GB', '32GB', '64GB', '128GB', '256GB'] }]),
+    G('watches', 'ساعات وأساور ذكية', '⌚', '#be123c', '#fb7185', 'إضافة ساعة / أسورة'),
+    G('flat_charge', 'فلات شحن', '🔌', '#db2777', '#fb7185', 'إضافة فلات شحن'),
+    G('flat_power', 'فلات باور وفوليوم', '🔘', '#9333ea', '#c084fc', 'إضافة فلات باور'),
+    G('sockets', 'سوكت شحن', '⚡', '#ea580c', '#fbbf24', 'إضافة سوكت شحن'),
+    G('chassis', 'شاسيه وإطار', '📱', '#2563eb', '#60a5fa', 'إضافة شاسيه / إطار'),
+    G('cameras', 'كاميرات', '📷', '#0891b2', '#22d3ee', 'إضافة كاميرا', [{ k: 'kind', label: 'النوع', chips: ['أمامية', 'خلفية', 'زجاج كاميرا'] }]),
+    G('speakers_int', 'سماعة داخلية وجرس', '🔈', '#059669', '#34d399', 'إضافة سماعة داخلية'),
+    G('mics', 'ميكروفونات', '🎙️', '#4f46e5', '#818cf8', 'إضافة ميكروفون'),
+    G('boards', 'بوردات', '🧩', '#0f766e', '#2dd4bf', 'إضافة بورد'),
+    G('ics', 'آي سي وقطع إلكترونية', '🔬', '#1d4ed8', '#38bdf8', 'إضافة آي سي / قطعة'),
+    G('trays', 'درج الشريحة', '🗂️', '#64748b', '#94a3b8', 'إضافة درج شريحة'),
+    G('tools', 'عدة وأدوات صيانة', '🛠️', '#b45309', '#fbbf24', 'إضافة أداة'),
+    G('misc_parts', 'قطع غيار متنوعة', '🔩', '#475569', '#94a3b8', 'إضافة قطعة غيار')
+  );
+  const ORDER_ACC = ['cases', 'glass', 'headphones', 'speakers', 'chargers', 'cables', 'powerbanks', 'holders', 'memory', 'watches', 'misc'];
+  const ORDER_PARTS = ['screens', 'batteries', 'flat_charge', 'flat_power', 'flats', 'sockets', 'chassis', 'backs', 'cameras', 'speakers_int', 'mics', 'boards', 'ics', 'trays', 'tools', 'misc_parts'];
+  CATS.forEach(c => { c.group = ORDER_PARTS.indexOf(c.id) >= 0 ? 'parts' : 'acc'; });
+  CATS.sort((a, b) => { const A = a.group === 'acc' ? ORDER_ACC.indexOf(a.id) : 100 + ORDER_PARTS.indexOf(a.id); const B = b.group === 'acc' ? ORDER_ACC.indexOf(b.id) : 100 + ORDER_PARTS.indexOf(b.id); return A - B; });
+  (CATS.find(c => c.id === 'chargers') || {}).label = 'شواحن';
+  (CATS.find(c => c.id === 'flats') || {}).label = 'فلاتات (شاشة / كاميرا / بصمة)';
+  const GROUPS = {
+    acc: { icon: '🎧', title: 'الإكسسوارات', en: 'ACCESSORIES INVENTORY', sub: 'جرابات • جلاس • سماعات • شواحن • كابلات • باور بانك' },
+    parts: { icon: '🔩', title: 'قطع الغيار', en: 'SPARE PARTS INVENTORY', sub: 'بطاريات • شاشات • فلاتات • سوكت شحن • شاسيه • بوردات' }
+  };
+  const catById = id => CATS.find(c => c.id === id) || CATS.find(c => c.id === 'misc');
   function guess(name){
     const n = String(name || '').toLocaleLowerCase('ar');
     if (/جلاس|واقي|حماي|سكرين|glass/.test(n)) return 'glass';
+    if (/فلات.*(شحن|charge)|(شحن).*فلات/.test(n)) return 'flat_charge';
+    if (/فلات.*(باور|فول|volume|power)/.test(n)) return 'flat_power';
+    if (/فلات|flex/.test(n)) return 'flats';
     if (/شاش|lcd|oled/.test(n)) return 'screens';
     if (/\bباك\b|باج|غطاء خلفي|ظهر/.test(n)) return 'backs';
-    if (/جراب|كفر|كيس|case|cover/.test(n)) return 'cases';
-    if (/فلات|flex/.test(n)) return 'flats';
+    if (/شاسيه|شاسية|اطار|إطار|فريم|chassis|frame/.test(n)) return 'chassis';
+    if (/سوكت|socket|بورت شحن|فيش شحن|دوك|dock/.test(n)) return 'sockets';
     if (/بطار|battery/.test(n)) return 'batteries';
-    if (/شاحن|كابل|كبل|وصل|فيش|charger|cable/.test(n)) return 'chargers';
+    if (/كاميرا|camera/.test(n)) return 'cameras';
+    if (/ميكروفون|مايك|mic\b/.test(n)) return 'mics';
+    if (/سماعة داخلية|سماعه داخليه|جرس|ringer|ear speaker/.test(n)) return 'speakers_int';
+    if (/بورد|ماذر|motherboard|board/.test(n)) return 'boards';
+    if (/آي سي|اي سي|\bic\b|chip|ترانزستور|مكثف/.test(n)) return 'ics';
+    if (/درج|tray/.test(n)) return 'trays';
+    if (/عدة|مفك|سيخ|لحام|اداة|أداة|tool/.test(n)) return 'tools';
+    if (/باور ?بانك|power ?bank/.test(n)) return 'powerbanks';
+    if (/حامل|ستاند|holder|stand/.test(n)) return 'holders';
+    if (/ميموري|فلاش|memory|\bsd\b|usb flash/.test(n)) return 'memory';
+    if (/ساعة|ساعه|اسورة|أسورة|watch|band/.test(n)) return 'watches';
+    if (/جراب|كفر|كيس|case|cover/.test(n)) return 'cases';
+    if (/كابل|كبل|كيبل|وصلة|cable/.test(n)) return 'cables';
+    if (/شاحن|فيش|رأس شحن|adapter|charger/.test(n)) return 'chargers';
+    if (/سبيكر|بلوتوث كبير|ساوند|speaker/.test(n)) return 'speakers';
     if (/سماع|هيدفون|ايربود|airpod|headphone/.test(n)) return 'headphones';
     return 'misc';
   }
@@ -25324,7 +25382,10 @@ document.getElementById("manual-day-close-button")?.addEventListener("click", fu
   const rows = () => { try { return store() ? store().read() : []; } catch (_) { return []; } };
 
   /* ---------- state ---------- */
-  const S = { view: '', q: '', filter: 'all', form: false, editing: '', fcat: 'misc', attrs: {}, photo: '', adj: '', home: '' };
+  const S = { view: '', q: '', filter: 'all', form: false, editing: '', fcat: 'misc', attrs: {}, photo: '', adj: '', home: '', group: 'acc' };
+  const groupOf = it => catById(catOf(it)).group;
+  const catsOfGroup = () => CATS.filter(c => c.group === S.group);
+  const rowsOfGroup = () => rows().filter(it => groupOf(it) === S.group);
   let root = null;
 
   function build(){
@@ -25353,14 +25414,14 @@ document.getElementById("manual-day-close-button")?.addEventListener("click", fu
     return { units, value, low };
   }
   function renderHome(){
-    const all = rows(); const t = tilesFor(all); const q = S.home.trim().toLocaleLowerCase('ar');
-    let h = '<div class="acc2-hero"><div class="acc2-hero-top"><div><small>ACCESSORIES INVENTORY</small><h2>🎧 الإكسسوارات وقطع الغيار</h2><p>كل نوع قسم لوحده بمخزونه وفورمه</p></div></div><div class="acc2-tiles"><div><span>الأقسام</span><b>' + CATS.length + '</b></div><div><span>الأصناف</span><b>' + all.length + '</b></div><div><span>قيمة المخزون</span><b>' + fmt(t.value) + '</b></div><div><span>ناقصة</span><b>' + t.low + '</b></div></div></div>';
-    h += '<div class="dv-search"><span>🔎</span><input type="search" id="acc2-home-search" placeholder="ابحث في كل الأقسام بالاسم أو الكود أو الموديل" value="' + esc(S.home) + '"></div>';
+    const all = rowsOfGroup(); const t = tilesFor(all); const q = S.home.trim().toLocaleLowerCase('ar'); const GI = GROUPS[S.group];
+    let h = '<div class="acc2-hero"><div class="acc2-hero-top"><div><small>' + GI.en + '</small><h2>' + GI.icon + ' ' + GI.title + '</h2><p>' + GI.sub + '</p></div><button type="button" class="acc2-labels" data-acc-labels>🏷️ باركود وملصقات ' + GI.title + '</button></div><div class="acc2-tiles"><div><span>الأقسام</span><b>' + catsOfGroup().length + '</b></div><div><span>الأصناف</span><b>' + all.length + '</b></div><div><span>قيمة المخزون</span><b>' + fmt(t.value) + '</b></div><div><span>ناقصة</span><b>' + t.low + '</b></div></div></div>';
+    h += '<div class="dv-search"><span>🔎</span><input type="search" id="acc2-home-search" placeholder="ابحث في ' + GI.title + ' بالاسم أو الكود أو الموديل" value="' + esc(S.home) + '"></div>';
     if (q) {
       const hits = all.filter(it => [it.name, it.code, it.model, it.color].some(v => String(v || '').toLocaleLowerCase('ar').includes(q)));
       h += hits.length ? '<div class="dv-list">' + hits.map(cardHtml).join('') + '</div>' : '<div class="dv-empty">مفيش نتائج مطابقة.</div>';
     } else {
-      h += '<div class="acc2-grid">' + CATS.map(c => {
+      h += '<div class="acc2-grid">' + catsOfGroup().map(c => {
         const list = all.filter(it => catOf(it) === c.id); const tt = tilesFor(list);
         return '<button type="button" class="acc2-cat" data-acc-open="' + c.id + '">' + (tt.low ? '<span class="acc2-low">⚠️ ' + tt.low + ' ناقص</span>' : '') + '<span class="acc2-ico" style="background:' + c.grad + '">' + c.icon + '</span><strong>' + c.label + '</strong><small>' + list.length + ' صنف</small><em>قيمة ' + fmt(tt.value) + '</em></button>';
       }).join('') + '</div><div class="acc2-hint">اضغط على أي قسم يفتح مخزونه وإضافته لوحده</div>';
@@ -25388,7 +25449,7 @@ document.getElementById("manual-day-close-button")?.addEventListener("click", fu
     const field = (label, key, ph, type, extra) => '<div class="dv-f"><label>' + label + '</label><input data-acc-k="' + key + '" type="' + (type || 'text') + '" placeholder="' + esc(ph || '') + '" value="' + esc(extra && extra.value != null ? extra.value : '') + '" ' + ((extra && extra.attr) || '') + ' autocomplete="off"></div>';
     const a = S.attrs;
     let h = '<div class="acc2-formhead" style="background:' + c.grad + '"><div><small>' + (S.editing ? 'EDIT ITEM' : 'NEW ITEM') + '</small><h3>' + c.icon + ' ' + (S.editing ? 'تعديل الصنف' : c.add) + '</h3><p>بيانات القسم: ' + c.label + '</p></div><button type="button" class="dv-x" data-acc-formclose aria-label="إغلاق">✕</button></div>';
-    h += '<div class="dv-card"><div class="dv-ch-h"><span class="dv-ci" style="background:' + c.grad + '">🗂️</span><div><strong>القسم</strong><small>الصنف هيظهر في قسمه لوحده</small></div></div><div class="dv-chips">' + CATS.map(x => '<button type="button" class="dv-ch' + (x.id === S.fcat ? ' on' : '') + '" data-acc-fcat="' + x.id + '">' + x.icon + ' ' + x.label + '</button>').join('') + '</div></div>';
+    h += '<div class="dv-card"><div class="dv-ch-h"><span class="dv-ci" style="background:' + c.grad + '">🗂️</span><div><strong>القسم</strong><small>الصنف هيظهر في قسمه لوحده</small></div></div><div class="dv-chips">' + CATS.filter(x => x.group === c.group).map(x => '<button type="button" class="dv-ch' + (x.id === S.fcat ? ' on' : '') + '" data-acc-fcat="' + x.id + '">' + x.icon + ' ' + x.label + '</button>').join('') + '</div></div>';
     h += '<div class="dv-card"><div class="dv-ch-h"><span class="dv-ci" style="background:linear-gradient(135deg,#ea580c,#fbbf24)">🏷️</span><div><strong>بيانات الصنف</strong><small>الاسم والموديل والمواصفات</small></div></div>' +
       field('اسم الصنف', 'name', '🔎 اسم الصنف', 'text', { value: g('name') }) +
       '<div class="dv-r2">' + field('كود الصنف (اختياري)', 'code', '🔖 الكود', 'text', { value: g('code') }) + field('الموديل المناسب', 'model', '📱 مثال: iPhone 12', 'text', { value: g('model') }) + '</div>' +
@@ -25411,7 +25472,7 @@ document.getElementById("manual-day-close-button")?.addEventListener("click", fu
     const shown = matches.filter(it => S.filter === 'all' || (S.filter === 'ok' ? levelOf(it) === 'ok' : S.filter === 'low' ? levelOf(it) === 'low' : levelOf(it) === 'out'));
     const cnt = f => matches.filter(it => f === 'all' || levelOf(it) === f).length;
     let h = '<button type="button" class="acc2-back" data-acc-home>→ كل الأقسام</button>';
-    h += '<div class="acc2-hero" style="background:' + c.grad + '"><div class="acc2-hero-top"><div><small>' + c.id.toUpperCase() + '</small><h2>' + c.icon + ' ' + c.label + '</h2><p>' + all.length + ' صنف · ' + t.low + ' ناقص</p></div></div><div class="acc2-tiles three"><div><span>القطع</span><b>' + t.units + '</b></div><div><span>القيمة</span><b>' + fmt(t.value) + '</b></div><div><span>ناقصة</span><b>' + t.low + '</b></div></div></div>';
+    h += '<div class="acc2-hero" style="background:' + c.grad + '"><div class="acc2-hero-top"><div><small>' + c.id.toUpperCase() + '</small><h2>' + c.icon + ' ' + c.label + '</h2><p>' + all.length + ' صنف · ' + t.low + ' ناقص</p></div><button type="button" class="acc2-labels" data-acc-labels="' + c.id + '">🏷️ باركود وملصقات</button></div><div class="acc2-tiles three"><div><span>القطع</span><b>' + t.units + '</b></div><div><span>القيمة</span><b>' + fmt(t.value) + '</b></div><div><span>ناقصة</span><b>' + t.low + '</b></div></div></div>';
     if (S.form) { h += '<div class="dv-form acc2-form">' + formHtml() + '</div>'; return h; }
     h += '<div class="dv-search"><span>🔎</span><input type="search" id="acc2-search" placeholder="ابحث بالاسم أو الكود أو الموديل" value="' + esc(S.q) + '"></div>';
     h += '<div class="dv-chips dv-filters">' + [['all', 'الكل'], ['ok', 'متاح'], ['low', '⚠️ ناقص'], ['out', 'نفد']].map(f => '<button type="button" class="dv-ch' + (S.filter === f[0] ? ' on' : '') + '" data-acc-flt="' + f[0] + '">' + f[1] + ' ' + cnt(f[0 ]) + '</button>').join('') + '</div>';
@@ -25499,7 +25560,8 @@ document.getElementById("manual-day-close-button")?.addEventListener("click", fu
     const ref = window.actImgDB ? await window.actImgDB.put(d) : d; if (S.photo) (S.trash = S.trash || []).push(S.photo); S.photo = ref;
     render(); Object.keys(keep).forEach(k => { const el = root.querySelector('[data-acc-k="' + k + '"]'); if (el) el.value = keep[k]; }); profit();
   });
-  window.actAccessoryCats = { CATS: CATS, guess: guess };
+  window.actAccessoryCats = { CATS: CATS, guess: guess, catOf: catOf, groupOf: groupOf, GROUPS: GROUPS, getGroup: () => S.group };
+  window.actAccessorySetGroup = function (g) { if (!GROUPS[g]) return; S.group = g; S.view = ''; S.q = ''; S.home = ''; S.form = false; S.editing = ''; S.filter = 'all'; if (root) render(); };
   window.addEventListener('act-accessories-data-updated', function () { if (root && !S.form) render(); });
   window.addEventListener('act-user-data-ready', function () { if (!root) build(); else { migrate(); if (!S.form) render(); } });
   function init(){ if (!build()) setTimeout(function () { build(); }, 800); }
@@ -25928,6 +25990,11 @@ window.actData = {
     phonePurchases: function () { return phonePurchases; },
     phonePurchaseCards: function () { try { return getPhonePurchaseCards(); } catch (error) { return []; } },
     saveDevices: function () { saveDevices(); },
+    saveEmployees: function () { try { saveEmployees(); } catch (error) {} },
+    renderMaintenance: function (status) { try { if (status) currentSection = status; renderMaintenance(); renderShopNotifications(); } catch (error) { console.error(error); } },
+    setMaintenanceStatus: function (id, status) { updateMaintenanceStatus(id, status); },
+    trackingUrl: function (device) { try { return getRepairTrackingUrl(device); } catch (error) { return ""; } },
+    syncTracking: function (device) { try { return syncPublicRepairTracking(device); } catch (error) { return null; } },
     renderSaleDevices: function () { try { renderSaleDevices(); } catch (error) {} }
 };
 

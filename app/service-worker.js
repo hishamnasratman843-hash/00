@@ -1,5 +1,5 @@
-const CACHE_NAME = 'act-manager-v65-repair-20261212';
-const APP_SHELL = ['./', './index.html', './owner.html', './style.css', './script.js', './act-workspace-persistence.js', './fix-activation.js', './customer-contact.js', './owner-console.js', './act-control-config.js', './i18n-en.js', './pwa-install.js', './act-pro.js', './act-fixes.js', './act-fixes.css', './act-repair-pro.js', './act-staff-pro.js', './act-repair-pro.css', './verify.html', './download.html', './subscription-ui.js', './manifest.json', './repair-tracking.html', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE_NAME = 'act-manager-v67-merge-20261215';
+const APP_SHELL = ['./', './index.html', './owner.html', './style.css', './script.js', './act-workspace-persistence.js', './fix-activation.js', './customer-contact.js', './owner-console.js', './act-control-config.js', './i18n-en.js', './pwa-install.js', './act-pro.js', './act-fixes.js', './act-fixes.css', './act-maint.js', './act-maint.css', './verify.html', './download.html', './subscription-ui.js', './manifest.json', './repair-tracking.html', './icons/icon-192.png', './icons/icon-512.png'];
 const FIREBASE_CDN = 'https://www.gstatic.com';
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
