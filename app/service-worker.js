@@ -1,11 +1,12 @@
-const CACHE_NAME = 'act-manager-v67-merge-20261215';
-const APP_SHELL = ['./', './index.html', './owner.html', './style.css', './script.js', './act-workspace-persistence.js', './fix-activation.js', './customer-contact.js', './owner-console.js', './act-control-config.js', './i18n-en.js', './pwa-install.js', './act-pro.js', './act-fixes.js', './act-fixes.css', './act-maint.js', './act-maint.css', './verify.html', './download.html', './subscription-ui.js', './manifest.json', './repair-tracking.html', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE_NAME = 'act-manager-v68-offline-20261216';
+const APP_SHELL = ['./', './index.html', './style.css', './script.js', './act-workspace-persistence.js', './fix-activation.js', './customer-contact.js', './owner-console.js', './act-control-config.js', './i18n-en.js', './pwa-install.js', './act-pro.js', './act-fixes.js', './act-fixes.css', './act-maint.js', './act-maint.css', './verify.html', './download.html', './subscription-ui.js', './manifest.json', './download-config.js', './vendor/qrcode.min.js', './repair-tracking.html', './icons/icon-192.png', './icons/icon-512.png'];
 const FIREBASE_CDN = 'https://www.gstatic.com';
+const FIREBASE_MODULES = ['app', 'auth', 'firestore'].map(name => `${FIREBASE_CDN}/firebasejs/12.19.0/firebase-${name}.js`);
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll([...APP_SHELL, ...FIREBASE_MODULES])).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('act-manager-') && key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', event => {
   const request = event.request;
@@ -34,7 +35,7 @@ self.addEventListener('fetch', event => {
         if (fresh && fresh.ok) { await cache.put(request, fresh.clone()); return fresh; }
       } catch (error) { /* offline: fall back to cache below */ }
     }
-    const cached = await cache.match(request);
+    const cached = await cache.match(request, { ignoreSearch: sameOrigin });
     if (cached) return cached;
     try {
       const response = await fetch(request);

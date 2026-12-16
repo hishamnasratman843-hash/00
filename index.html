@@ -295,7 +295,9 @@ footer .brand{justify-content:center;margin-bottom:8px;color:#fff}
     sheet('التثبيت على أندرويد',['افتح الموقع من <b>Chrome</b>.','اضغط قائمة ⋮ ثم <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.','أو افتح التطبيق مباشرة من الزر بالأسفل.']);
   });
   go.href=APP;
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});
+    // يحفظ البرنامج نفسه من أول زيارة علشان يفتح من غير نت
+    navigator.serviceWorker.register('app/service-worker.js').catch(function(){});}
 })();
 </script>
 </body>
