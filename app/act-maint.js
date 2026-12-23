@@ -23,7 +23,8 @@
   const rid = p => p + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
   const U = () => window.actProUtil || {};
   const activeW = () => { try { return JSON.parse(sessionStorage.getItem('actActiveWorker') || 'null'); } catch (_) { return null; } };
-  const actor = () => { const a = activeW(); if (a && a.name) return a.name; try { return U().userName ? (U().userName() || 'المدير') : 'المدير'; } catch (_) { return 'المدير'; } };
+  const staffS = () => { try { return JSON.parse(sessionStorage.getItem('actAccessSession') || 'null'); } catch (_) { return null; } };
+  const actor = () => { const ss = staffS(); if (ss && ss.type === 'staff' && ss.name) return ss.name; if (ss && ss.type === 'mgr') { const a0 = activeW(); if (!(a0 && a0.name)) return 'المدير'; } const a = activeW(); if (a && a.name) return a.name; try { return U().userName ? (U().userName() || 'المدير') : 'المدير'; } catch (_) { return 'المدير'; } };
   const shop = () => { try { return U().shopName ? U().shopName() : 'ACT Shop'; } catch (_) { return 'ACT Shop'; } };
   const DEVS = () => (window.actData ? window.actData.devices() : []);
   const ST = { pending: 'maintenance-pending', ready: 'maintenance-ready', failed: 'maintenance-failed', delivered: 'maintenance-delivered' };

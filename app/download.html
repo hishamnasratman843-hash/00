@@ -24,7 +24,7 @@ h1{margin:0;font-size:24px}.sub{color:#9fb0c7;font-size:13.5px;line-height:1.8}
  <a id="primary" class="main off" href="#">جاري التجهيز...</a>
  <div class="cd" id="cd"></div>
  <div class="card">
-  <div class="row"><div class="ic" style="background:linear-gradient(135deg,#059669,#34d399)">🤖</div><div><b>أندرويد</b><small>ملف APK · تثبيت مباشر</small></div><a id="lnkApk" href="#">تحميل</a></div>
+  <div class="row"><div class="ic" style="background:linear-gradient(135deg,#059669,#34d399)">🤖</div><div><b>أندرويد</b><small>تثبيت من Chrome على الشاشة الرئيسية</small></div><a id="lnkApk" href="#">فتح</a></div>
   <ol class="steps" id="stepsApk" hidden><li>اضغط «تحميل» وبعد ما يتنزل افتح الملف.</li><li>لو ظهرت رسالة «التثبيت من مصدر غير معروف» اضغط «الإعدادات» وفعّل «السماح من هذا المصدر».</li><li>اضغط «تثبيت»، وبعدها افتح ACT Manager.</li></ol>
  </div>
  <div class="card">
@@ -48,7 +48,7 @@ h1{margin:0;font-size:24px}.sub{color:#9fb0c7;font-size:13.5px;line-height:1.8}
   var names={android:'أندرويد',ios:'آيفون',windows:'ويندوز',mac:'ماك',other:'جهازك'};
   document.getElementById('dtxt').innerHTML='تم التعرّف عليك: <b>'+names[os]+'</b>';
   function setLink(id,url){var a=document.getElementById(id); if(url){a.href=url;a.target='_blank';a.rel='noopener';} else {a.textContent='قريبًا';a.removeAttribute('href');a.style.opacity='.5';}}
-  setLink('lnkApk',D.apk); setLink('lnkExe',D.exe); var w=document.getElementById('lnkWeb'); w.href=D.web||'./';
+  setLink('lnkApk',D.apk||D.web||'./'); setLink('lnkExe',D.exe); var w=document.getElementById('lnkWeb'); w.href=D.web||'./';
   var p=document.getElementById('primary'), target='', label='';
   if(os==='android'&&D.apk){target=D.apk;label='⬇️ تحميل نسخة أندرويد';document.getElementById('stepsApk').hidden=false;}
   else if(os==='android'){target=D.web||'./';label='📲 فتح البرنامج وتثبيته على أندرويد';document.getElementById('stepsAndroidWeb').hidden=false;}

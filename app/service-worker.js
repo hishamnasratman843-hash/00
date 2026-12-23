@@ -1,9 +1,19 @@
-const CACHE_NAME = 'act-manager-v68-offline-20261216';
-const APP_SHELL = ['./', './index.html', './style.css', './script.js', './act-workspace-persistence.js', './fix-activation.js', './customer-contact.js', './owner-console.js', './act-control-config.js', './i18n-en.js', './pwa-install.js', './act-pro.js', './act-fixes.js', './act-fixes.css', './act-maint.js', './act-maint.css', './verify.html', './download.html', './subscription-ui.js', './manifest.json', './download-config.js', './vendor/qrcode.min.js', './repair-tracking.html', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE_NAME = 'act-manager-v73-icon-layout-20261223';
+const APP_SHELL = ['./', './index.html', './style.css', './script.js', './fix-activation.js', './customer-contact.js', './act-control-config.js', './i18n-en.js', './pwa-install.js', './act-pro.js', './act-fixes.js', './act-fixes.css', './act-maint.js', './act-maint.css', './act-theme.css', './act-access.js', './act-stolen.js', './act-training.js', './verify.html', './download.html', './subscription-ui.js', './manifest.json', './download-config.js', './vendor/qrcode.min.js', './repair-tracking.html', './icons/icon-192.png', './icons/icon-512.png'];
 const FIREBASE_CDN = 'https://www.gstatic.com';
 const FIREBASE_MODULES = ['app', 'auth', 'firestore'].map(name => `${FIREBASE_CDN}/firebasejs/12.19.0/firebase-${name}.js`);
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll([...APP_SHELL, ...FIREBASE_MODULES])).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    // The local application shell is required. Firebase CDN files are optional:
+    // a temporary CDN/network failure must not abort installation of the PWA.
+    await cache.addAll(APP_SHELL);
+    await Promise.allSettled(FIREBASE_MODULES.map(async url => {
+      const response = await fetch(url, { mode: 'cors', cache: 'no-cache' });
+      if (response && response.ok) await cache.put(url, response);
+    }));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('act-manager-') && key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));

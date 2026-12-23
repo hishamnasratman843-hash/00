@@ -1,0 +1,8 @@
+ACT Manager v71 — Android PWA stability patch
+
+1. Service worker installation no longer fails if Firebase CDN precaching is temporarily unavailable.
+2. Removed automatic restoration of stale workspace sections at app startup; the app now enters through its normal home/login flow.
+3. Bumped service-worker cache names so GitHub Pages clients can receive the updated files.
+4. Set the installed PWA start URL to the app entry page with a new release marker.
+
+This is a web/PWA package, not an APK. Test on the target Android device after deploying to HTTPS.

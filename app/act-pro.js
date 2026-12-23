@@ -208,7 +208,7 @@
   const SECT = [
     ['sales-area', '📱', 'الأجهزة', '#2563eb'], ['independent-sales-section', '🧾', 'المبيعات', '#059669'], ['independent-purchases-section', '📥', 'المشتريات', '#ea580c'],
     ['customers-section', '🔧', 'العملاء والصيانة', '#db2777'], ['employees-section', '👨‍🔧', 'العاملين', '#7c3aed'], ['accessories-section', '🎧', 'الإكسسوارات', '#0891b2'],
-    ['customer-management-section', '👥', 'إدارة العملاء', '#475569'], ['wallet-section', '💳', 'المحفظة', '#059669'], ['safe-overview-section', '🏦', 'الخزنة', '#059669'],
+    ['wallet-section', '💳', 'المحفظة', '#059669'], ['safe-overview-section', '🏦', 'الخزنة', '#059669'],
     ['general-reports-section', '📊', 'تقارير المحل', '#ea580c'], ['day-close-section', '📅', 'إقفال اليوم', '#475569'], ['previous-days-section', '🗂️', 'الأيام السابقة', '#475569'],
     ['settings-section', '⚙️', 'الإعدادات', '#475569'], ['account-section', '👤', 'حسابي', '#2563eb'], ['more-section', '☰', 'المزيد', '#2563eb']
   ];
@@ -273,17 +273,18 @@
       ['🤖', 'linear-gradient(135deg,#7c3aed,#c084fc)', 'المساعد الذكي', 'اسأل عن محلك بالمصري', { tool: 'ask' }, 'جديد'],
       ['🪪', 'linear-gradient(135deg,#0ea5e9,#6366f1)', 'جواز الجهاز', 'تاريخ أي IMEI', { tool: 'passport' }, 'جديد'],
       ['🔍', 'linear-gradient(135deg,#059669,#34d399)', 'فحص الجهاز وشهادته', 'تقييم من 100', { tool: 'inspect' }, 'جديد'],
-      ['🔄', 'linear-gradient(135deg,#7c3aed,#c084fc)', 'المقايضة', 'تبديل جهاز بجهاز', { tool: 'trade' }, 'جديد']]],
+      ['🔄', 'linear-gradient(135deg,#7c3aed,#c084fc)', 'المقايضة', 'تبديل جهاز بجهاز', { tool: 'trade' }, 'جديد'],
+      ['🚨', 'linear-gradient(135deg,#991b1b,#fb7185)', 'موبايلي مسروق', 'افحص الـ IMEI قبل الشراء', { tool: 'stolen' }, 'جديد']]],
     ['💳 المالية والعملاء', [
       ['💳', 'linear-gradient(135deg,#2563eb,#38bdf8)', 'الأقساط', 'جداول ومتابعة', { tool: 'inst' }, 'جديد'],
       ['📈', 'linear-gradient(135deg,#047857,#34d399)', 'تقرير الأرباح', 'يومي وأسبوعي وبالصنف', { tool: 'profit' }, 'جديد'],
       ['🔔', 'linear-gradient(135deg,#db2777,#fb7185)', 'مركز التذكيرات', 'واتساب جاهز لكل عميل', { tool: 'rem' }, 'جديد'],
-      ['👥', 'linear-gradient(135deg,#475569,#94a3b8)', 'إدارة العملاء', 'البيانات والمتابعة', { click: 'more-customers' }],
       ['📊', 'linear-gradient(135deg,#ea580c,#fbbf24)', 'تقارير المحل', 'ملخصات عامة', { click: 'more-reports' }]]],
     ['👨‍🔧 الفريق والصيانة', [
       ['🔧', 'linear-gradient(135deg,#db2777,#fb7185)', 'العملاء والصيانة', 'متابعة أجهزة الصيانة', { click: 'more-maintenance' }],
       ['📒', 'linear-gradient(135deg,#be123c,#fb7185)', 'سجل الصيانة', 'مين استلم الأجهزة وإيه اتغيّر', { tool: 'mlog' }, 'جديد'],
       ['👷', 'linear-gradient(135deg,#0f766e,#2dd4bf)', 'عمّال اليومية', 'حضور وسلف وحساب اليوم', { tool: 'workers' }, 'جديد'],
+      ['🛡️', 'linear-gradient(135deg,#6d28d9,#c084fc)', 'الموظفين والصلاحيات', 'كلمة سر وصلاحيات لكل موظف', { tool: 'access' }, 'جديد'],
       ['👥', 'linear-gradient(135deg,#7c3aed,#c084fc)', 'العاملين', 'حضور ومرتبات', { click: 'more-employees' }],
       ['🎯', 'linear-gradient(135deg,#ea580c,#fbbf24)', 'الأهداف والعمولات', 'هدف شهري لكل موظف', { tool: 'targets' }, 'جديد'],
       ['🎓', 'linear-gradient(135deg,#0891b2,#22d3ee)', 'مركز التدريب', 'مدربين وطلاب', { click: 'more-training' }]]],

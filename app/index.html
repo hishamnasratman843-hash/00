@@ -75,16 +75,17 @@
 
     <link
         rel="stylesheet"
-        href="style.css?v=20261215-merge-1"
+        href="style.css?v=20261216-pwa-stability-v71"
     >
     <link
         rel="stylesheet"
-        href="act-fixes.css?v=20261215-merge-1"
+        href="act-fixes.css?v=20261216-pwa-stability-v71"
     >
     <link
         rel="stylesheet"
-        href="act-maint.css?v=20261215-merge-1"
+        href="act-maint.css?v=20261216-pwa-stability-v71"
     >
+    <link rel="stylesheet" href="act-theme.css?v=20261220-v72">
 
 
 <style>
@@ -218,7 +219,7 @@
 <!-- CENTER LOGIN -->
 <div class="act-login-center">
 
-    <a class="act-prelogin-support" id="act-prelogin-support-link" href="https://wa.me/201554640828?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%20%D8%AF%D8%B9%D9%85%20ACT%D8%8C%20%D8%A3%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%82%D8%A8%D9%84%20%D8%AA%D8%B3%D8%AC%D9%8A%D9%84%20%D8%A7%D9%84%D8%AF%D8%AE%D9%88%D9%84" target="_blank" rel="noopener noreferrer">✉ دعم ACT — مساعدة قبل تسجيل الدخول</a>
+    <a class="act-prelogin-support" id="act-prelogin-support-link" href="https://wa.me/201093415512?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%20%D8%AF%D8%B9%D9%85%20ACT%D8%8C%20%D8%A3%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%82%D8%A8%D9%84%20%D8%AA%D8%B3%D8%AC%D9%8A%D9%84%20%D8%A7%D9%84%D8%AF%D8%AE%D9%88%D9%84" target="_blank" rel="noopener noreferrer">✉ دعم ACT — مساعدة قبل تسجيل الدخول</a>
 
     <div class="act-login-card">
 
@@ -2457,6 +2458,7 @@
   <div class="act-settings-grid">
     <article class="act-settings-card"><span class="act-settings-icon">🌐</span><div><h3>لغة البرنامج</h3><p>تغيير لغة واجهة النظام</p></div><select id="act-settings-language"><option value="ar">العربية</option><option value="en">English</option></select></article>
     <article class="act-settings-card"><span class="act-settings-icon">🎨</span><div><h3>مظهر البرنامج</h3><p>التبديل بين الوضع الداكن والفاتح</p></div><select id="act-settings-theme"><option value="dark">داكن</option><option value="light">فاتح</option></select></article>
+    <article class="act-settings-card act-icon-layout-setting"><span class="act-settings-icon">📍</span><div><h3>تغيير مكان الأيقونات</h3><p>اختر طريقة عرض الأيقونات على الهاتف واللابتوب</p></div><select id="act-icon-layout"><option value="old">الشكل القديم</option><option value="new">الشكل الجديد</option></select></article>
     <article class="act-settings-card"><span class="act-settings-icon">🔔</span><div><h3>إشعارات النظام</h3><p id="act-notification-permission-status">إدارة إذن إشعارات المتصفح</p></div><button type="button" id="act-enable-notifications">تفعيل الإشعارات</button></article>
     <article class="act-settings-card"><span class="act-settings-icon">📲</span><div><h3>تثبيت ACT Manager</h3><p id="act-pwa-status">استخدم البرنامج كتطبيق على الهاتف أو الكمبيوتر</p></div><button type="button" id="act-install-app">تثبيت التطبيق</button></article>
     <article class="act-settings-card"><span class="act-settings-icon">🔄</span><div><h3>فحص تحديث التطبيق</h3><p>التحقق من وجود نسخة أحدث من ملفات التطبيق</p></div><button type="button" id="act-check-update">فحص التحديثات</button></article>
@@ -6759,11 +6761,14 @@
 <script type="module" src="./fix-activation.js"></script>
 <script src="./i18n-en.js"></script>
 <script src="./pwa-install.js"></script>
-<script type="module" src="./script.js?v=20261215-merge-1"></script>
-<script src="./act-workspace-persistence.js"></script>
-<script src="./act-pro.js?v=20261215-merge-1" defer></script>
-<script src="./act-fixes.js?v=20261215-merge-1" defer></script>
-<script src="./act-maint.js?v=20261215-merge-1" defer></script>
+<script type="module" src="./script.js?v=20261216-pwa-stability-v71"></script>
+<!-- Workspace auto-restore disabled: always start from the normal app entry screen. -->
+<script src="./act-pro.js?v=20261216-pwa-stability-v71" defer></script>
+<script src="./act-fixes.js?v=20261216-pwa-stability-v71" defer></script>
+<script src="./act-maint.js?v=20261216-pwa-stability-v71" defer></script>
+<script src="./act-access.js?v=20261220-v72" defer></script>
+<script src="./act-stolen.js?v=20261220-v72" defer></script>
+<script src="./act-training.js?v=20261220-v72" defer></script>
 
 <script src="./vendor/qrcode.min.js" defer></script>
 

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ACT — لوحة المالك</title>
+<link rel="icon" href="assets/logo-192.png">
+<style>
+:root{--bg:#060910;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.1);--txt:#eef3fb;--mut:#93a4bd;--b1:#2563eb;--b2:#38bdf8;--ok:#34d399;--warn:#fbbf24;--bad:#fb7185;--v:#8b5cf6}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(900px 500px at 85% -10%,rgba(37,99,235,.28),transparent 60%),radial-gradient(700px 420px at 0% 10%,rgba(139,92,246,.16),transparent 60%),var(--bg);color:var(--txt);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6;min-height:100vh}
+button{font-family:inherit}
+.top{position:sticky;top:0;z-index:20;height:64px;display:flex;align-items:center;gap:14px;padding:0 22px;border-bottom:1px solid var(--line);background:rgba(8,12,22,.85);backdrop-filter:blur(14px)}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--b1),var(--b2));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;box-shadow:0 8px 20px rgba(37,99,235,.45)}
+.brand b{display:block;font-size:15px}.brand small{color:var(--mut);font-size:11px}.sp{flex:1}
+.who{font-size:12.5px;color:var(--mut);direction:ltr}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:14px;font-weight:800;font-size:14px;border:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--b1),var(--b2));box-shadow:0 10px 24px rgba(37,99,235,.4);white-space:nowrap}
+.btn.g{background:rgba(255,255,255,.07);border:1px solid var(--line);box-shadow:none;color:#dbe6f7}.btn.ok{background:linear-gradient(135deg,#059669,#34d399)}.btn.bad{background:linear-gradient(135deg,#be123c,#fb7185)}.btn.v{background:linear-gradient(135deg,#7c3aed,#c084fc)}.btn.s{padding:7px 12px;font-size:12.5px;border-radius:11px}.btn:disabled{opacity:.5;cursor:default}
+.wrap{max-width:1280px;margin:auto;padding:22px;display:grid;gap:16px}
+.hero{border-radius:26px;padding:22px 26px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;position:relative;overflow:hidden;background:linear-gradient(135deg,#0b1224,#1e3a8a 55%,#2563eb);border:1px solid rgba(251,191,36,.4)}
+.hero::after{content:"";position:absolute;inset-inline-start:-50px;top:-70px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hico{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#d97706,#fbbf24);display:flex;align-items:center;justify-content:center;font-size:32px;z-index:1}
+.hero .txt{flex:1;z-index:1;min-width:220px}.hero h1{font-size:26px;font-weight:900}.hero .tag{font-size:11px;letter-spacing:2px;color:#fde68a}.hero p{opacity:.9;font-size:13.5px}.hero .acts{display:flex;gap:10px;z-index:1}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.kpi{border-radius:20px;padding:14px 16px;background:var(--card);border:1px solid var(--line);position:relative}.kpi small{color:var(--mut);font-size:12px;display:block}.kpi b{font-size:26px;font-weight:900;display:block}.kpi i{position:absolute;inset-inline-end:12px;top:12px;font-style:normal;font-size:22px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{padding:10px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:14px;cursor:pointer;color:#c5d3e8}.tab.on{background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;border-color:transparent}.tab em{font-style:normal;background:#fb7185;color:#fff;border-radius:99px;padding:0 8px;margin-inline-start:6px;font-size:12px}
+.row{display:flex;align-items:center;gap:12px}.in{width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.14);background:rgba(0,0,0,.35);color:#fff;font-size:15px;font-family:inherit}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13px;font-weight:700;cursor:pointer;color:#cdd9ec}.chip.on{background:rgba(56,189,248,.18);border-color:var(--b2);color:#fff}
+.tbl{display:grid;gap:10px}
+.tr{display:grid;grid-template-columns:48px 1.4fr .8fr 1.1fr auto;align-items:center;gap:14px;padding:12px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.av{width:46px;height:46px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;background:linear-gradient(135deg,#2563eb,#8b5cf6)}
+.tr b{display:block}.mut{color:var(--mut);font-size:12.5px}.em{direction:ltr;text-align:right}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:800;border:1px solid}
+.p-ok{color:var(--ok);border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.1)}.p-warn{color:var(--warn);border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.1)}.p-bad{color:var(--bad);border-color:rgba(251,113,133,.5);background:rgba(251,113,133,.1)}.p-b{color:var(--b2);border-color:rgba(56,189,248,.5);background:rgba(56,189,248,.1)}.p-g{color:#94a3b8;border-color:rgba(148,163,184,.4);background:rgba(148,163,184,.08)}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#38bdf8)}
+.card{border-radius:22px;padding:18px;background:var(--card);border:1px solid var(--line)}.empty{padding:34px;text-align:center;color:var(--mut)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(2,6,14,.74);backdrop-filter:blur(5px);display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow:auto}
+.sheet{width:min(560px,100%);margin:auto;border-radius:26px;background:linear-gradient(180deg,#0e1420,#0a0e17);border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 100px rgba(0,0,0,.7);padding:22px;display:grid;gap:14px}.sheet.wide{width:min(900px,100%)}
+.sheet h2{font-size:20px}.x{all:unset;cursor:pointer;width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:grid;gap:6px;font-size:13px;color:#a9b8cf;font-weight:700}
+.big{font-size:22px;font-weight:900}.code{font-size:40px;font-weight:900;letter-spacing:6px;color:#6ee7b7;text-align:center;direction:ltr}
+.item{padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);display:grid;gap:2px;font-size:13.5px}
+.toast{position:fixed;bottom:22px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;padding:12px 20px;border-radius:14px;font-weight:800;z-index:99;box-shadow:0 12px 30px rgba(0,0,0,.5)}.toast.ok{background:#059669}.toast.err{background:#be123c}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}.login .sheet{width:min(430px,100%)}
+.footer{padding:14px 22px;color:var(--mut);font-size:12.5px;display:flex;justify-content:space-between;border-top:1px solid var(--line);flex-wrap:wrap;gap:6px}
+@media(max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}.tr{grid-template-columns:48px 1fr auto}.tr>.st,.tr>.dy{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+const OWNER_EMAIL = "hishamnasratman843@gmail.com", SUPPORT_NUMBER = "01093415512";
+const cfg = { apiKey:"AIzaSyCbailKYigVmcbqZHhi3kbvR2FvT1Q2JDw", authDomain:"act-phone-manager.firebaseapp.com", projectId:"act-phone-manager", storageBucket:"act-phone-manager.firebasestorage.app", messagingSenderId:"277621100210", appId:"1:277621100210:web:0676faca9d539631a243ab", measurementId:"G-R8MVR935PL" };
+const fbapp = getApps().length ? getApp() : initializeApp(cfg), auth = getAuth(fbapp);
+const $ = id => document.getElementById(id), APP = $("app");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const DAY = 86400000, fmt = n => Number(n || 0).toLocaleString("en-US");
+const dstr = ms => ms ? new Date(Number(ms)).toLocaleDateString("en-GB") : "—";
+const dleft = ms => ms ? Math.max(0, Math.ceil((Number(ms) - Date.now()) / DAY)) : 0;
+let user = null, customers = [], tickets = [], tab = "customers", filter = "all", q = "";
+const state = r => { const now = Date.now(); if (r.status === "banned" || r.disabled) return "banned"; if (r.status === "suspended") return "suspended"; if (r.status === "active" && Number(r.subscriptionEndAt || 0) > now) return "active"; if (r.status === "trial" && Number(r.trialEndAt || 0) > now) return "trial"; return "expired"; };
+const LABEL = { active: ["مشترك", "ok"], trial: ["تجريبي", "b"], expired: ["منتهي", "bad"], suspended: ["موقوف", "warn"], banned: ["محظور", "bad"] };
+const endOf = r => state(r) === "active" ? r.subscriptionEndAt : r.trialEndAt;
+function apiBase() { return String(window.ACT_CONTROL_API_URL || "").replace(/\/+$/, ""); }
+async function api(path, method = "GET", payload) {
+  const token = await auth.currentUser.getIdToken();
+  const res = await fetch(apiBase() + path, { method, headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: method === "GET" ? undefined : JSON.stringify(payload || {}), cache: "no-store" });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(data.error || ("فشل الطلب (" + res.status + ")")), { status: res.status });
+  return data;
+}
+function toast(msg, bad) { const t = document.createElement("div"); t.className = "toast " + (bad ? "err" : "ok"); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 4200); }
+function modal(html, wide) { closeModal(); const m = document.createElement("div"); m.className = "modal"; m.id = "modal"; m.innerHTML = '<div class="sheet' + (wide ? " wide" : "") + '">' + html + "</div>"; document.body.appendChild(m); m.addEventListener("mousedown", e => { if (e.target === m) closeModal(); }); return m; }
+function closeModal() { const m = $("modal"); if (m) m.remove(); }
+window.__close = closeModal;
+
+/* ---------- تسجيل الدخول ---------- */
+function loginView(msg) {
+  APP.innerHTML = '<div class="login"><div class="sheet"><div style="text-align:center"><div class="logo" style="margin:0 auto 12px;width:56px;height:56px;font-size:16px">ACT</div><div class="big">👑 لوحة المالك</div><div class="mut">للمالك فقط — سجّل الدخول بحساب الأدمن</div></div>' +
+    (msg ? '<div class="pill p-bad" style="justify-content:center">' + esc(msg) + "</div>" : "") +
+    '<label class="field">البريد الإلكتروني<input class="in" id="em" type="email" autocomplete="username" style="direction:ltr"></label><label class="field">كلمة السر<input class="in" id="pw" type="password" autocomplete="current-password" style="direction:ltr"></label>' +
+    '<button class="btn" id="go">دخول</button><button class="btn g" id="gg">🔐 الدخول بحساب Google</button></div></div>';
+  const done = async fn => { try { await fn(); } catch (e) { loginView(e.code === "auth/invalid-credential" || e.code === "auth/wrong-password" ? "بيانات الدخول غير صحيحة." : (e.message || "تعذر الدخول.")); } };
+  $("go").onclick = () => done(() => signInWithEmailAndPassword(auth, $("em").value.trim(), $("pw").value));
+  $("gg").onclick = () => done(() => signInWithPopup(auth, new GoogleAuthProvider()));
+  $("pw").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
+}
+onAuthStateChanged(auth, async u => {
+  if (!u) { user = null; loginView(); return; }
+  if (String(u.email || "").toLowerCase() !== OWNER_EMAIL) { await signOut(auth); loginView("هذا الحساب ليس حساب الأدمن."); return; }
+  user = u; shell(); await refresh();
+});
+
+/* ---------- الهيكل ---------- */
+function shell() {
+  APP.innerHTML = '<div class="top"><div class="logo">ACT</div><div class="brand"><b>ACT Manager</b><small>لوحة المالك</small></div><div class="sp"></div><div class="who">' + esc(user.email) + '</div><button class="btn g s" id="out">خروج</button></div><div class="wrap"><div class="hero"><div class="hico">👑</div><div class="txt"><div class="tag">ACT OWNER CONSOLE</div><h1>لوحة المالك</h1><p>تحكم كامل في المشتركين والاشتراكات والأجهزة والدعم.</p></div><div class="acts"><button class="btn" id="rf" style="background:#fff;color:#1d4ed8">🔄 تحديث</button></div></div><div class="kpis" id="kpis"></div><div class="tabs" id="tabs"></div><div id="body"></div></div><div class="footer"><span>📞 دعم ACT: <b style="color:#9fd8ff;direction:ltr;display:inline-block">' + SUPPORT_NUMBER + '</b></span><span>ACT Manager • لوحة المالك</span></div>';
+  $("out").onclick = () => signOut(auth); $("rf").onclick = () => refresh();
+}
+async function refresh() {
+  try { const r = await api("/api/owner/customers"); customers = Array.isArray(r.customers) ? r.customers : []; } catch (e) { $("body").innerHTML = '<div class="card empty" style="color:#fda4af">' + esc(e.message) + "</div>"; return; }
+  try { const t = await api("/api/support"); tickets = Array.isArray(t) ? t : []; } catch (_) { tickets = []; }
+  render();
+}
+function render() {
+  const st = customers.map(state), n = k => st.filter(x => x === k).length;
+  const soon = customers.filter(r => state(r) === "active" && dleft(r.subscriptionEndAt) <= 7).length;
+  const pending = customers.filter(r => r.subscriptionRequest && r.subscriptionRequest.status === "pending").length;
+  const unread = tickets.filter(t => ["new", "in-progress"].includes(t.status)).length;
+  const dev = customers.reduce((t, r) => t + Number(r.devices || r.activeDeviceCount || 0), 0);
+  $("kpis").innerHTML = [["👥", "إجمالي العملاء", customers.length, ""], ["✅", "مشتركين", n("active"), "var(--ok)"], ["🧪", "تجريبي", n("trial"), ""], ["⏳", "ينتهي خلال 7 أيام", soon, "var(--warn)"], ["⛔", "منتهي / موقوف / محظور", n("expired") + n("suspended") + n("banned"), "var(--bad)"], ["🖥️", "الأجهزة النشطة", dev, ""]].map(k => '<div class="kpi"><i>' + k[0] + "</i><small>" + k[1] + '</small><b style="color:' + (k[3] || "inherit") + '">' + k[2] + "</b></div>").join("");
+  $("tabs").innerHTML = '<div class="tab ' + (tab === "customers" ? "on" : "") + '" data-tab="customers">👥 العملاء</div><div class="tab ' + (tab === "requests" ? "on" : "") + '" data-tab="requests">🧾 طلبات الاشتراك' + (pending ? "<em>" + pending + "</em>" : "") + '</div><div class="tab ' + (tab === "support" ? "on" : "") + '" data-tab="support">💬 الرسائل' + (unread ? "<em>" + unread + "</em>" : "") + "</div>";
+  $("tabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) { tab = t.dataset.tab; render(); } };
+  const b = $("body"); if (tab === "customers") customersView(b); else if (tab === "requests") requestsView(b); else supportView(b);
+}
+function customersView(b) {
+  b.innerHTML = '<div class="row" style="margin-bottom:12px;flex-wrap:wrap"><input class="in" id="srch" placeholder="🔎 ابحث بالإيميل أو الاسم أو UID..." value="' + esc(q) + '" style="flex:1;min-width:220px"><div class="chips" id="flt">' + [["all", "الكل"], ["active", "مشترك"], ["trial", "تجريبي"], ["soon", "ينتهي قريبًا"], ["expired", "منتهي"], ["suspended", "موقوف"], ["banned", "محظور"]].map(f => '<span class="chip ' + (filter === f[0] ? "on" : "") + '" data-f="' + f[0] + '">' + f[1] + "</span>").join("") + '</div></div><div class="tbl" id="list"></div>';
+  $("srch").oninput = e => { q = e.target.value; paintList(); }; $("flt").onclick = e => { const c = e.target.closest("[data-f]"); if (c) { filter = c.dataset.f; customersView(b); } };
+  paintList();
+}
+function paintList() {
+  const term = q.trim().toLowerCase();
+  const rows = customers.filter(r => { const s = state(r); const f = filter === "all" || filter === s || (filter === "soon" && s === "active" && dleft(r.subscriptionEndAt) <= 7); return f && [r.email, r.displayName, r.uid].some(v => String(v || "").toLowerCase().includes(term)); });
+  $("list").innerHTML = rows.map(r => {
+    const s = state(r), L = LABEL[s], left = dleft(endOf(r)), total = s === "trial" ? 14 : 365, pct = Math.max(4, Math.min(100, left / total * 100));
+    return '<div class="tr"><div class="av">' + esc((r.displayName || r.email || "؟")[0].toUpperCase()) + '</div><div><b>' + esc(r.displayName || "عميل ACT") + '</b><div class="mut em">' + esc(r.email || "بدون بريد") + '</div></div><div class="st"><span class="pill p-' + L[1] + '">' + L[0] + (r.subscriptionRequest && r.subscriptionRequest.status === "pending" ? " • طلب جديد" : "") + '</span></div><div class="dy"><div class="row" style="justify-content:space-between"><span class="mut">' + left + ' يوم متبقي</span><span class="mut">🖥️ ' + Number(r.devices || 0) + "/" + Number(r.allowedDevices || 1) + '</span></div><div class="bar"><i style="width:' + pct + "%;" + (s === "expired" || s === "banned" ? "background:#fb7185" : left <= 7 ? "background:#fbbf24" : "") + '"></i></div></div><div class="chips" style="flex-wrap:nowrap"><button class="btn s v" data-act="fix" data-uid="' + esc(r.uid) + '">🔑 FIX</button><button class="btn s g" data-act="days" data-uid="' + esc(r.uid) + '">📅 الأيام</button><button class="btn s g" data-act="renew" data-uid="' + esc(r.uid) + '">🔄 تجديد</button><button class="btn s g" data-act="open" data-uid="' + esc(r.uid) + '">⋯ الملف</button></div></div>';
+  }).join("") || '<div class="card empty">لا توجد حسابات مطابقة.</div>';
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-act]"); if (!a) return; const r = customers.find(c => c.uid === a.dataset.uid); if (!r) return;
+  ({ fix: fixModal, days: daysModal, renew: renewModal, open: detailModal })[a.dataset.act](r);
+});
+
+/* ---------- FIX ---------- */
+function fixModal(r) {
+  const m = modal('<div class="row"><div style="flex:1"><div class="big">🔑 إصدار كود FIX</div><div class="mut">' + esc(r.displayName || "") + " — " + esc(r.email || "") + '</div></div><button class="x" onclick="__close()">✕</button></div><label class="field">اكتب معرّف الجهاز اللي العميل بعتهولك<input class="in" id="fixid" placeholder="FIX-XXXX-XXXX-XXXX" style="direction:ltr;text-align:center;font-size:20px;letter-spacing:2px" autocomplete="off"></label><div class="mut" id="fixerr"></div><button class="btn v" id="fixgo" style="padding:14px">⚡ إصدار الكود</button><div id="fixres"></div>');
+  const inp = $("fixid"); inp.focus();
+  inp.oninput = () => { let v = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (v.startsWith("FIX")) v = v.slice(3); v = v.slice(0, 12); inp.value = v ? "FIX-" + v.match(/.{1,4}/g).join("-") : ""; };
+  const go = async () => {
+    const id = inp.value.trim().toUpperCase(); if (!/^FIX-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(id)) { $("fixerr").textContent = "المعرّف لازم يكون بالشكل FIX-XXXX-XXXX-XXXX"; $("fixerr").style.color = "#fda4af"; return; }
+    $("fixgo").disabled = true; $("fixerr").textContent = "";
+    try { const res = await api("/api/owner/fix/issue", "POST", { uid: r.uid, deviceId: id }); const msg = "كود تفعيل ACT Manager: " + res.code + "\nمعرّف الجهاز: " + id + "\n(صالح 20 دقيقة)";
+      $("fixres").innerHTML = '<div class="card" style="border-color:rgba(52,211,153,.5);background:rgba(5,150,105,.12);text-align:center"><div class="mut">كود التفعيل — ابعته للعميل (صالح 20 دقيقة)</div><div class="code">' + esc(res.code) + '</div><div class="row" style="justify-content:center;margin-top:8px"><button class="btn s ok" id="cp">📋 نسخ</button><a class="btn s ok" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">📲 إرسال واتساب</a></div></div>';
+      $("cp").onclick = () => { navigator.clipboard && navigator.clipboard.writeText(res.code); toast("اتنسخ الكود ✅"); };
+    } catch (e) { $("fixerr").textContent = e.message; $("fixerr").style.color = "#fda4af"; }
+    $("fixgo").disabled = false;
+  };
+  $("fixgo").onclick = go; inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+}
+
+/* ---------- الأيام ---------- */
+function daysModal(r) {
+  const end = Number(endOf(r) || 0), base = end > Date.now() ? end : Date.now(); let delta = 0;
+  const m = modal('<div class="row"><div style="flex:1"><div class="big">📅 تعديل أيام الاشتراك</div><div class="mut">' + esc(r.displayName || r.email || "") + " — ينتهي " + dstr(end) + '</div></div><button class="x" onclick="__close()">✕</button></div><div class="grid2"><div class="item">المتبقي حاليًا<b class="big">' + dleft(end) + ' يوم</b></div><div class="item">بعد التعديل<b class="big" id="dnew" style="color:#6ee7b7">—</b></div></div><div class="chips" id="dch">' + [30, 90, 365, -30, -90, -365].map(n => '<span class="chip" data-n="' + n + '">' + (n > 0 ? "+" : "−") + Math.abs(n) + "</span>").join("") + '</div><label class="field">عدد الأيام (موجب للزيادة، سالب للإنقاص)<input class="in" id="dd" type="number" value="" placeholder="مثال: -365 لتصحيح خطأ" style="text-align:center"></label><div class="mut" id="dprev"></div><input class="in" id="dnote" placeholder="سبب التعديل (اختياري) — مثال: تصحيح خطأ إضافة 365 يوم" style="font-size:14px"><button class="btn" id="dsave" style="padding:14px">💾 حفظ التعديل</button><div class="mut">أي تعديل بيتسجل في سجل الدفعات والمراجعة.</div>');
+  const upd = () => { delta = Math.trunc(Number($("dd").value) || 0); const ne = delta ? Math.max(Date.now(), base + delta * DAY) : end; $("dnew").textContent = delta ? dleft(ne) + " يوم" : "—"; $("dprev").innerHTML = delta ? "ينتهي الاشتراك الجديد: <b style='color:#9fd8ff'>" + dstr(ne) + "</b>" : ""; };
+  $("dch").onclick = e => { const c = e.target.closest("[data-n]"); if (c) { $("dd").value = (Number($("dd").value) || 0) + Number(c.dataset.n); upd(); } };
+  $("dd").oninput = upd;
+  $("dsave").onclick = async () => {
+    upd(); if (!delta) { toast("اكتب عدد الأيام أولًا", true); return; } $("dsave").disabled = true;
+    try {
+      try { await api("/api/owner/action", "POST", { uid: r.uid, action: "adjustDays", days: delta, note: $("dnote").value }); }
+      catch (e) { if (e.status === 400 && /غير معروفة/.test(e.message) && delta > 0) await api("/api/owner/action", "POST", { uid: r.uid, action: "activate", days: delta, amount: 0, method: "adjustment", note: $("dnote").value || "زيادة أيام" }); else if (/غير معروفة/.test(e.message)) throw new Error("إنقاص الأيام محتاج تحديث الـ Worker لنسخة V39."); else throw e; }
+      toast("تم تعديل الأيام ✅"); closeModal(); await refresh();
+    } catch (e) { toast(e.message, true); $("dsave").disabled = false; }
+  };
+}
+function renewModal(r) {
+  modal('<div class="row"><div style="flex:1"><div class="big">🔄 تجديد الاشتراك</div><div class="mut">' + esc(r.displayName || r.email || "") + '</div></div><button class="x" onclick="__close()">✕</button></div><div class="grid2"><label class="field">عدد الأيام<input class="in" id="rd" type="number" value="365"></label><label class="field">المبلغ (جنيه)<input class="in" id="ra" type="number" value="300"></label></div><label class="field">طريقة الدفع<select class="in" id="rm"><option value="transfer">تحويل</option><option value="cash">كاش</option><option value="manual">يدوي</option></select></label><input class="in" id="rn" placeholder="ملاحظة (رقم التحويل...)"><button class="btn ok" id="rgo" style="padding:14px">✅ تفعيل / تجديد</button>');
+  $("rgo").onclick = async () => { $("rgo").disabled = true; try { await api("/api/owner/action", "POST", { uid: r.uid, action: "activate", days: Number($("rd").value) || 365, amount: Number($("ra").value) || 0, method: $("rm").value, note: $("rn").value }); toast("تم التجديد ✅"); closeModal(); await refresh(); } catch (e) { toast(e.message, true); $("rgo").disabled = false; } };
+}
+
+/* ---------- ملف العميل ---------- */
+async function detailModal(r) {
+  const m = modal('<div class="empty">جارٍ تحميل ملف العميل...</div>', true);
+  try {
+    const d = await api("/api/owner/customer?uid=" + encodeURIComponent(r.uid)), rec = d.record || {}, au = d.auth || {};
+    const S = state(rec), L = LABEL[S];
+    const sum = [["الحالة", L[0]], ["إنشاء الحساب", dstr(au.createdAt || rec.authCreatedAt)], ["آخر دخول", dstr(au.lastLoginAt || rec.lastSeenAt)], ["طريقة الدخول", (au.providers || []).join("، ") || "—"], ["الهاتف", au.phoneNumber || "—"], ["الخطة", rec.plan || "—"], ["نهاية التجربة", dstr(rec.trialEndAt)], ["نهاية الاشتراك", dstr(rec.subscriptionEndAt)], ["الأيام المتبقية", dleft(endOf(rec)) + " يوم"], ["الأجهزة النشطة", (d.devices || []).filter(x => x.status === "active").length + " / " + (rec.allowedDevices || 1)]];
+    m.querySelector(".sheet").innerHTML = '<div class="row"><div style="flex:1"><div class="big">' + esc(rec.displayName || au.displayName || "عميل ACT") + '</div><div class="mut em">' + esc(rec.email || au.email || "") + " · UID: " + esc(r.uid) + '</div></div><span class="pill p-' + L[1] + '">' + L[0] + '</span><button class="x" onclick="__close()">✕</button></div>' +
+      '<div class="grid2" style="grid-template-columns:repeat(5,1fr)">' + sum.map(s => '<div class="item"><span class="mut">' + s[0] + "</span><b>" + esc(s[1]) + "</b></div>").join("") + '</div>' +
+      '<div class="chips"><button class="btn s v" data-d="fix">🔑 FIX</button><button class="btn s g" data-d="days">📅 الأيام</button><button class="btn s g" data-d="renew">🔄 تجديد</button>' + (S === "suspended" ? '<button class="btn s ok" data-d="unsuspend">▶ تفعيل</button>' : '<button class="btn s g" data-d="suspend">⏸ إيقاف</button>') + (S === "banned" ? '<button class="btn s ok" data-d="unban">✔ فك الحظر</button>' : '<button class="btn s bad" data-d="ban">⛔ حظر</button>') + '<button class="btn s g" data-d="warn">⚠️ تحذير</button><button class="btn s g" data-d="limit">🖥️ حد الأجهزة</button><button class="btn s bad" data-d="delete">🗑 حذف</button></div>' +
+      '<div class="card"><b>📱 الأجهزة</b><div class="tbl" style="margin-top:8px">' + ((d.devices || []).map(x => '<div class="item"><b>' + esc(x.deviceType || x.label || "جهاز") + " · " + esc(x.os || "") + '</b><span class="mut">' + esc(x.model || "") + " — " + esc(x.browser || "") + " — آخر نشاط " + dstr(x.lastSeenAt) + '</span><span class="mut em">' + esc(x.deviceId || x.id) + "</span>" + (x.status === "active" ? '<button class="btn s bad" data-revoke="' + esc(x.deviceId || x.id) + '" style="justify-self:start;margin-top:4px">إخراج الجهاز</button>' : '<span class="pill p-g" style="justify-self:start">غير نشط</span>') + "</div>").join("") || '<div class="mut">لا توجد أجهزة.</div>') + '</div></div>' +
+      '<div class="card"><b>💳 سجل الدفعات والتعديلات</b><div class="tbl" style="margin-top:8px">' + ((rec.paymentHistory || []).slice().reverse().map(p => '<div class="item"><b>' + (Number(p.days) >= 0 ? "+" : "−") + Math.abs(Number(p.days || 0)) + " يوم" + (p.amount ? " • " + fmt(p.amount) + " ج" : "") + '</b><span class="mut">' + esc(p.method || "") + " — " + esc(p.note || "") + " — " + dstr(p.createdAt) + "</span></div>").join("") || '<div class="mut">لا توجد دفعات.</div>') + '</div></div>' +
+      '<div class="card"><b>📝 ملاحظات داخلية</b><textarea class="in" id="nt" rows="3" style="margin:8px 0">' + esc(rec.notes || "") + '</textarea><button class="btn s g" data-d="note">حفظ الملاحظة</button></div>' +
+      '<div class="card"><b>🕘 آخر العمليات</b><div class="tbl" style="margin-top:8px">' + ((d.audit || []).slice(0, 12).map(a => '<div class="item"><b>' + esc(a.action) + '</b><span class="mut">' + dstr(a.createdAt) + " — " + esc(a.actorEmail || "") + "</span></div>").join("") || '<div class="mut">—</div>') + "</div></div>";
+    const act = async (action, extra, okMsg) => { try { await api("/api/owner/action", "POST", { uid: r.uid, action, ...extra }); toast(okMsg || "تم التنفيذ ✅"); await refresh(); detailModal(r); } catch (e) { toast(e.message, true); } };
+    m.querySelector(".sheet").onclick = async e => {
+      const rv = e.target.closest("[data-revoke]"); if (rv) { if (confirm("إخراج هذا الجهاز؟")) act("revokeDevice", { deviceId: rv.dataset.revoke }); return; }
+      const b = e.target.closest("[data-d]"); if (!b) return; const k = b.dataset.d;
+      if (k === "fix") fixModal(r); else if (k === "days") daysModal(r); else if (k === "renew") renewModal(r);
+      else if (k === "suspend") { const reason = prompt("سبب الإيقاف:", "إيقاف بواسطة الإدارة"); if (reason !== null) act("suspend", { reason }); }
+      else if (k === "unsuspend") act("unsuspend"); else if (k === "unban") act("unban");
+      else if (k === "ban") { const reason = prompt("سبب الحظر:", ""); if (reason !== null) act("ban", { reason }); }
+      else if (k === "warn") { const message = prompt("نص التحذير للعميل:"); if (message) act("warn", { message }); }
+      else if (k === "limit") { const v = prompt("حد الأجهزة (1 إلى 4):", String(rec.allowedDevices || 1)); if (v) act("setDeviceLimit", { value: Number(v) }); }
+      else if (k === "note") act("note", { value: $("nt").value }, "تم حفظ الملاحظة ✅");
+      else if (k === "delete") { const t = prompt("حذف الحساب نهائيًا! اكتب الـ UID للتأكيد:\n" + r.uid); if (t) { try { await api("/api/owner/delete-customer", "POST", { uid: r.uid, confirmUid: t.trim() }); toast("تم الحذف"); closeModal(); await refresh(); } catch (er) { toast(er.message, true); } } }
+    };
+  } catch (e) { m.querySelector(".sheet").innerHTML = '<div class="empty" style="color:#fda4af">' + esc(e.message) + '</div><button class="btn g" onclick="__close()">إغلاق</button>'; }
+}
+
+/* ---------- الطلبات والرسائل ---------- */
+function requestsView(b) {
+  const rows = customers.filter(r => r.subscriptionRequest && r.subscriptionRequest.status === "pending").sort((a, c) => Number(c.subscriptionRequest.createdAt || 0) - Number(a.subscriptionRequest.createdAt || 0));
+  b.innerHTML = '<div class="tbl">' + (rows.map(r => { const q2 = r.subscriptionRequest; return '<div class="card"><div class="row" style="flex-wrap:wrap"><div class="av">' + esc((r.displayName || r.email || "؟")[0].toUpperCase()) + '</div><div style="flex:1"><b>' + esc(r.displayName || "عميل ACT") + '</b><div class="mut em">' + esc(r.email || "") + '</div></div><span class="pill p-warn">قيد المراجعة</span></div><div class="grid2" style="margin:12px 0;grid-template-columns:repeat(4,1fr)"><div class="item"><span class="mut">رقم التحويل</span><b>' + esc(q2.transferReference || "—") + '</b></div><div class="item"><span class="mut">القيمة</span><b>' + fmt(q2.amount || 300) + ' ج</b></div><div class="item"><span class="mut">المدة</span><b>' + Number(q2.durationDays || 365) + ' يوم</b></div><div class="item"><span class="mut">التاريخ</span><b>' + dstr(q2.createdAt) + '</b></div></div><div class="row"><button class="btn ok s" data-ok="' + esc(r.uid) + '">✅ اعتماد وتفعيل</button><button class="btn bad s" data-no="' + esc(r.uid) + '">رفض</button><button class="btn g s" data-act="open" data-uid="' + esc(r.uid) + '">فتح الملف</button></div></div>'; }).join("") || '<div class="card empty">لا توجد طلبات اشتراك قيد المراجعة.</div>') + "</div>";
+  b.onclick = async e => {
+    const ok = e.target.closest("[data-ok]"), no = e.target.closest("[data-no]");
+    try { if (ok) { await api("/api/owner/action", "POST", { uid: ok.dataset.ok, action: "approveSubscriptionRequest" }); toast("تم اعتماد الطلب ✅"); await refresh(); } if (no) { const reason = prompt("سبب الرفض (يظهر للعميل):", ""); if (reason === null) return; await api("/api/owner/action", "POST", { uid: no.dataset.no, action: "rejectSubscriptionRequest", reason }); toast("تم الرفض"); await refresh(); } } catch (er) { toast(er.message, true); }
+  };
+}
+function supportView(b) {
+  const list = tickets.slice().sort((a, c) => Number(c.updatedAt || c.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0));
+  const ST = { new: "جديد", "in-progress": "قيد المتابعة", answered: "تم الرد", closed: "مغلق" };
+  b.innerHTML = '<div class="tbl">' + (list.map(t => '<div class="card"><div class="row" style="flex-wrap:wrap"><div style="flex:1"><b>' + esc(t.subject || "رسالة دعم") + '</b><div class="mut">' + esc(t.displayName || "") + " — <span class='em'>" + esc(t.email || "") + "</span> — " + dstr(t.createdAt) + '</div></div><span class="pill ' + (t.status === "answered" || t.status === "closed" ? "p-ok" : "p-warn") + '">' + (ST[t.status] || "—") + '</span></div><p style="margin:10px 0">' + esc(t.message || "") + '</p>' + (t.ownerReply ? '<div class="item" style="border-color:rgba(52,211,153,.4)"><b>آخر رد</b>' + esc(t.ownerReply) + "</div>" : "") + '<textarea class="in" rows="2" data-rp="' + esc(t.id) + '" placeholder="اكتب الرد..." style="margin:8px 0"></textarea><div class="row"><button class="btn s" data-send="' + esc(t.id) + '">إرسال الرد</button><select class="in" data-st="' + esc(t.id) + '" style="width:auto">' + Object.keys(ST).map(k => '<option value="' + k + '"' + (t.status === k ? " selected" : "") + ">" + ST[k] + "</option>").join("") + '</select><button class="btn s g" data-upd="' + esc(t.id) + '">حفظ الحالة</button></div></div>').join("") || '<div class="card empty">لا توجد رسائل.</div>') + "</div>";
+  b.onclick = async e => {
+    const s = e.target.closest("[data-send]"), u = e.target.closest("[data-upd]");
+    try { if (s) { const reply = (b.querySelector('[data-rp="' + CSS.escape(s.dataset.send) + '"]') || {}).value || ""; if (!reply.trim()) { toast("اكتب الرد أولًا", true); return; } await api("/api/support", "POST", { action: "reply", id: s.dataset.send, reply }); toast("تم إرسال الرد ✅"); await refresh(); }
+      if (u) { const status = (b.querySelector('[data-st="' + CSS.escape(u.dataset.upd) + '"]') || {}).value; await api("/api/support", "POST", { action: "status", id: u.dataset.upd, status }); toast("تم تحديث الحالة"); await refresh(); } } catch (er) { toast(er.message, true); }
+  };
+}
+</script>
+<script src="app/act-control-config.js"></script>
+</body>
+</html>

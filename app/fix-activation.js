@@ -6,7 +6,7 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const API = () => String(window.ACT_CONTROL_API_URL || "").replace(/\/$/, "");
-  const SUPPORT_WA = "https://wa.me/201554640828";
+  const SUPPORT_WA = "https://wa.me/201093415512";
   const random = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => (b % 36).toString(36)).join("").toUpperCase();
   let deviceId = localStorage.getItem("actFixDeviceId");
   if (!/^FIX-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(deviceId || "")) {
