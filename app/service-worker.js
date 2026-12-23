@@ -1,5 +1,5 @@
-const CACHE_NAME = 'act-manager-v73-icon-layout-20261223';
-const APP_SHELL = ['./', './index.html', './style.css', './script.js', './fix-activation.js', './customer-contact.js', './act-control-config.js', './i18n-en.js', './pwa-install.js', './act-pro.js', './act-fixes.js', './act-fixes.css', './act-maint.js', './act-maint.css', './act-theme.css', './act-access.js', './act-stolen.js', './act-training.js', './verify.html', './download.html', './subscription-ui.js', './manifest.json', './download-config.js', './vendor/qrcode.min.js', './repair-tracking.html', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE_NAME = 'act-manager-v74-responsive-20261224';
+const APP_SHELL = ['./', './index.html', './style.css', './script.js', './fix-activation.js', './customer-contact.js', './act-control-config.js', './i18n-en.js', './pwa-install.js', './act-pro.js', './act-fixes.js', './act-fixes.css', './act-maint.js', './act-maint.css', './act-theme.css', './act-responsive-layout.css', './act-responsive-layout.js', './act-access.js', './act-stolen.js', './act-training.js', './verify.html', './download.html', './subscription-ui.js', './manifest.json', './download-config.js', './vendor/qrcode.min.js', './repair-tracking.html', './icons/icon-192.png', './icons/icon-512.png'];
 const FIREBASE_CDN = 'https://www.gstatic.com';
 const FIREBASE_MODULES = ['app', 'auth', 'firestore'].map(name => `${FIREBASE_CDN}/firebasejs/12.19.0/firebase-${name}.js`);
 self.addEventListener('install', event => {

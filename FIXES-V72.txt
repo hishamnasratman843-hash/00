@@ -4,6 +4,3 @@ ACT Manager v72
 3) موبايلي مسروق: فحص IMEI + بلاغات مشتركة (محتاجة Worker V39).
 4) مركز التدريب والعاملين وباقي الأقسام: تصميم موحد + كورسات/طلاب/دفعات/حضور/شهادات.
 5) اتشال قسم إدارة العملاء. رقم الدعم: 01093415512.
-
-
-V73 - Added persistent old/new icon navigation layout selector in System Settings. New layout uses bottom navigation on phones and right-side navigation on desktop. Existing app functions and data modules preserved.
