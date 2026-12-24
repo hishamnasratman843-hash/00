@@ -101,6 +101,7 @@
     if (fid && $(fid) && /search|q$/i.test(fid)) { const el = $(fid); el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) {} }
   }
   function openTool(id, params){
+    if (window.actToolBlocked && window.actToolBlocked(id)) return;
     const d = TOOLS[id]; if (!d) { alert('الأداة دي لسه مش جاهزة.'); return; }
     ensurePage(); curTool = id; if (d.open) d.open(params || {});
     pageRoot.querySelector('.pp-title').innerHTML = '<span class="pp-ic" style="background:' + d.grad + '">' + d.icon + '</span><b>' + esc(d.title) + '</b>';

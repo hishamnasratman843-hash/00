@@ -35,7 +35,11 @@
   }
   /* نبدأ دايمًا من الرئيسية علشان مفيش قسم يفضل ظاهر تحت التاني */
   function open(key) { if (key !== '#nav-home') { const h = $('nav-home'); if (h) h.click(); } run(key); }
+  const can = key => !window.actAccess || !window.actAccess.allowed || window.actAccess.allowed(key);
+  /* الأقسام المقفولة على الموظف مش بتظهر أصلًا */
+  function locks() { document.querySelectorAll('#al-side [data-al],#al-bottom [data-al]').forEach(b => { const k = b.dataset.al; if (k.charAt(0) !== '!') { const off = !can(k); if (b.hidden !== off) b.hidden = off; } }); }
   function go(key) {
+    if (!can(key)) { window.actAccess.deny(key); return; }
     const page = $('pro-page');
     if (page && !page.hidden && window.actProClose) {
       /* ننتظر رجوع المتصفح قبل فتح القسم الجديد */
@@ -58,8 +62,9 @@
     let ses = null; try { ses = window.actAccess && window.actAccess.session(); } catch (_) {}
     const staff = !!ses && ses.type === 'staff';
     const nameEl = $('top-profile-name'), img = $('top-profile-photo');
-    const name = (staff && ses.name) || (nameEl && nameEl.textContent.trim()) || 'حسابي';
-    const src = staff ? '' : (img && img.getAttribute('src')) || '';
+    const mg = (!staff && window.actAccess && window.actAccess.mgr && window.actAccess.mgr()) || {};
+    const name = (staff && ses.name) || mg.name || (nameEl && nameEl.textContent.trim()) || 'حسابي';
+    const src = (window.actAccess && window.actAccess.photo && window.actAccess.photo()) || (!staff && img && img.getAttribute('src')) || '';
     const state = navigator.onLine ? 'نشط' : 'نشط · بدون نت';
     const sig = [name, src, staff, state].join('|');
     document.querySelectorAll('.al-user').forEach(c => {
@@ -101,7 +106,7 @@
   const shown = id => { const e = $(id); return !!e && !e.hidden && getComputedStyle(e).display !== 'none'; };
   function apply() {
     if (!document.body) return;
-    build(); settingsCard(); moreCard(); userCard();
+    build(); settingsCard(); moreCard(); userCard(); locks();
     const inside = shown('main-page') && !shown('login-page') && !shown('act-subscription-screen');
     root.classList.toggle('al-new', inside && get() === 'new');
     paintChoice();

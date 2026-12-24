@@ -129,6 +129,8 @@
   const $ = id => document.getElementById(id);
   let fromMore = false;
   window.actNoReturnToMore = () => { fromMore = false; };
+  /* لو دوست على قسم تاني مانرجعش لـ «المزيد» */
+  document.addEventListener('click', e => { if (e.isTrusted && e.target.closest && e.target.closest('.bottom-nav-button,.home-card,#al-side,#al-bottom')) fromMore = false; }, true);
   function fitPage() {
     const page = $('pro-page'), nav = $('bottom-navigation'); if (!page) return;
     let top = 0, bot = 0;
