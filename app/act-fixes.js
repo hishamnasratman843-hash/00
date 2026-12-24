@@ -128,6 +128,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   let fromMore = false;
+  window.actNoReturnToMore = () => { fromMore = false; };
   function fitPage() {
     const page = $('pro-page'), nav = $('bottom-navigation'); if (!page) return;
     let top = 0, bot = 0;
