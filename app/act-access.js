@@ -47,7 +47,7 @@
     if (s.type === 'mgr') return true; if (k === MGR_ONLY) return false;
     const d = load(); const st = d.staff.find(x => x.id === s.id); return !!(st && st.active !== false && st.perms && st.perms[k]);
   }
-  window.actAccess = { allowed: k => allowed(k), deny: k => deny(k), can, session, configured, labelOf, photo: () => photo(), mgr: () => load().mgr || {} };
+  window.actAccess = { isMgr: () => isMgr(), allowed: k => allowed(k), deny: k => deny(k), can, session, configured, labelOf, photo: () => photo(), mgr: () => load().mgr || {} };
 
   /* ---------- شاشة القفل ---------- */
   function lockScreen(permKey, what) {
@@ -116,8 +116,9 @@
       let l = c.querySelector(':scope > .ax-lockbadge'); if (lock && !l) { l = document.createElement('span'); l.className = 'ax-lockbadge'; l.textContent = '🔒'; c.appendChild(l); } else if (!lock && l) l.remove();
     });
   }
+  let wasMasked = false;
   function maskProfits() {
-    const hidden = document.body.classList.contains('ax-noprofit'); const home = $('home-section'), mk = $('act-market-dashboard');
+    const hidden = document.body.classList.contains('ax-noprofit'); if (!hidden && !wasMasked) return; wasMasked = hidden; const home = $('home-section'), mk = $('act-market-dashboard');
     [home, mk].forEach(root => { if (!root) return; root.querySelectorAll('*').forEach(el => {
       if (el.children.length) return; const t = (el.textContent || '').trim(); if (!t || t.length > 40) return;
       if (!/ربح|الربح|أرباح|صافي/.test(t)) return;
@@ -125,12 +126,20 @@
       if (c && c !== root) c.classList.toggle('ax-hide', hidden);
     }); });
   }
+  const ownerName = () => { const t = $('top-profile-name'); if (!t) return ''; return t.dataset.owner !== undefined ? t.dataset.owner : t.textContent.trim(); };
   function badge() {
     let b = $('act-who-badge'); const s = session();
+    document.body.classList.toggle('act-not-mgr', !isMgr());
     if (!configured() || !s) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement('div'); b.id = 'act-who-badge'; b.className = 'ax-badge'; b.setAttribute('dir', 'rtl'); document.body.appendChild(b); b.addEventListener('click', e => { if (e.target.closest('[data-ax-switch]')) { setSession(null); chooser(); } }); }
-    b.innerHTML = '<span>' + (s.type === 'mgr' ? '👑' : '👤') + ' <b>' + esc(s.type === 'mgr' ? 'المدير' : s.name) + '</b></span><button type="button" data-ax-switch>تبديل المستخدم</button>';
+    const d = load(), mgr = s.type === 'mgr', o = mgr ? d.mgr || {} : d.staff.find(x => x.id === s.id) || {};
+    const name = mgr ? o.name || ownerName() || 'المدير' : o.name || s.name;
+    const sig = [s.type, name, (o.photo || '').length, (o.photo || '').slice(-24)].join('|');
+    if (b.dataset.sig !== sig) { b.dataset.sig = sig; b.innerHTML = avatar(o.photo, name, 'small') + '<span class="ax-bt"><b>' + esc(name) + '</b><small>' + (mgr ? 'مدير الحساب' : 'موظف') + ' • <em>نشط</em></small></span><button type="button" data-ax-switch>تبديل</button>'; }
+    const top = $('top-profile-name');
+    if (top) { if (!mgr) { if (top.dataset.owner === undefined) top.dataset.owner = top.textContent.trim(); if (top.textContent !== name) top.textContent = name; } else if (top.dataset.owner !== undefined) { top.textContent = top.dataset.owner; delete top.dataset.owner; } }
   }
+  const isMgr = () => { if (!configured()) return true; const s = session(); return !!s && s.type === 'mgr'; };
 
   /* ---------- الصور ---------- */
   const avatar = (ph, name, cls) => ph && /^data:image\//.test(ph) ? '<img class="ax-av ' + cls + '" src="' + ph + '" alt="">' : '<span class="ax-av ' + cls + '">' + esc(String(name || '؟').charAt(0)) + '</span>';
@@ -181,9 +190,10 @@
     el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ax-pw') submit(); });
     async function submit() {
       const pw = (el.querySelector('#ax-pw') || {}).value || ''; if (!pw) return; const a = load();
-      if (sel === 'mgr') { if (!a.mgr || await hash(pw, a.mgr.salt) !== a.mgr.hash) { msg = 'كلمة سر المدير غير صحيحة.'; paint(); return; } setSession({ type: 'mgr' }); }
-      else { const st = a.staff.find(x => x.id === sel); if (!st || await hash(pw, st.salt) !== st.hash) { msg = 'كلمة السر غير صحيحة.'; paint(); return; } setSession({ type: 'staff', id: st.id, name: st.name }); try { window.actLogEvent && window.actLogEvent('access-login', '🔐 دخول موظف — ' + st.name, '', { by: st.name }); } catch (_) {} }
-      el.remove(); chooserOpen = false; const h = $('nav-home'); if (h) { window.__axBypass = true; h.click(); window.__axBypass = false; }
+      const lk = 'who:' + sel; if (window.actSec.msg(lk)) { msg = window.actSec.msg(lk); paint(); return; }
+      if (sel === 'mgr') { if (!a.mgr || await hash(pw, a.mgr.salt) !== a.mgr.hash) { window.actSec.fail(lk); msg = window.actSec.msg(lk) || 'كلمة سر المدير غير صحيحة.'; paint(); return; } setSession({ type: 'mgr' }); }
+      else { const st = a.staff.find(x => x.id === sel); if (!st || await hash(pw, st.salt) !== st.hash) { window.actSec.fail(lk); msg = window.actSec.msg(lk) || 'كلمة السر غير صحيحة.'; paint(); return; } setSession({ type: 'staff', id: st.id, name: st.name }); try { window.actLogEvent && window.actLogEvent('access-login', '🔐 دخول موظف — ' + st.name, '', { by: st.name }); } catch (_) {} }
+      window.actSec.ok(lk); el.remove(); chooserOpen = false; const h = $('nav-home'); if (h) { window.__axBypass = true; h.click(); window.__axBypass = false; }
     }
     paint();
   }
@@ -233,7 +243,7 @@
       const re = f => window.actProRerender(f === undefined ? false : f); const v = id => (($(id) || {}).value || ''); const g = a => { const e = t.closest('[' + a + ']'); return e ? e.getAttribute(a) : null; };
       let x;
       if (t.closest('[data-ax-setmgr]')) { const a = v('ax-m1'), b = v('ax-m2'); if (a.length < 4) { alert('كلمة السر 4 حروف/أرقام على الأقل.'); return; } if (a !== b) { alert('كلمتا السر غير متطابقتين.'); return; } const d = load(), salt = newSalt(); d.mgr = Object.assign({}, d.mgr, { salt, hash: await hash(a, salt) }); save(d); setSession({ type: 'mgr' }); alert('تم حفظ كلمة سر المدير ✅'); re(); return; }
-      if (t.closest('[data-ax-chgmgr]')) { const d = load(); if (!d.mgr || await hash(v('ax-old'), d.mgr.salt) !== d.mgr.hash) { alert('كلمة السر الحالية غير صحيحة.'); return; } if (v('ax-new').length < 4) { alert('الكلمة الجديدة 4 حروف على الأقل.'); return; } const salt = newSalt(); d.mgr = Object.assign({}, d.mgr, { salt, hash: await hash(v('ax-new'), salt) }); save(d); alert('تم تغيير كلمة سر المدير ✅'); re(); return; }
+      if (t.closest('[data-ax-chgmgr]')) { const d = load(); if (window.actSec.msg('who:mgr')) { alert(window.actSec.msg('who:mgr')); return; } if (!d.mgr || await hash(v('ax-old'), d.mgr.salt) !== d.mgr.hash) { window.actSec.fail('who:mgr'); alert(window.actSec.msg('who:mgr') || 'كلمة السر الحالية غير صحيحة.'); return; } window.actSec.ok('who:mgr'); if (v('ax-new').length < 4) { alert('الكلمة الجديدة 4 حروف على الأقل.'); return; } const salt = newSalt(); d.mgr = Object.assign({}, d.mgr, { salt, hash: await hash(v('ax-new'), salt) }); save(d); alert('تم تغيير كلمة سر المدير ✅'); re(); return; }
       if (t.closest('[data-ax-add]') && !(S.photo = '')) { S.adding = true; S.sel = ''; re(); return; }
       if (t.closest('[data-ax-back]')) { S.adding = false; S.sel = ''; re(); return; }
       if ((x = g('data-ax-open'))) { S.sel = x; S.adding = false; re(); return; }

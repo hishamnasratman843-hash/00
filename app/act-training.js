@@ -7,7 +7,11 @@
   const load = () => Object.assign({ courses: [], students: [], pays: [], trainers: [], payouts: [] }, rd(KEY(), {}));
   const save = d => wr(KEY(), d);
   const T = { tab: 'home', add: '', q: '' };
-  const TABS = [['home', '🏠', 'الرئيسية'], ['trainers', '👨‍🏫', 'المدربين'], ['courses', '📚', 'الكورسات'], ['students', '🧑‍🎓', 'الطلاب'], ['att', '🗓️', 'الحضور والدرجات'], ['pays', '💳', 'الحسابات'], ['login', '🔐', 'دخول المدربين']];
+  const boss = () => !window.actAccess || !window.actAccess.isMgr || window.actAccess.isMgr();
+  const MONEY = ['pays'];
+  const COLORS = { trainers: '#2563eb,#38bdf8', courses: '#7c3aed,#c084fc', students: '#059669,#34d399', att: '#ea580c,#fbbf24', pays: '#be123c,#fb7185', login: '#0f766e,#2dd4bf' };
+  const tiles = () => '<div class="tp-go">' + TABS.slice(1).map(t => { const lock = MONEY.includes(t[0]) && !boss(); return btn('<i style="background:linear-gradient(135deg,' + COLORS[t[0]] + ')">' + (lock ? '🔒' : t[1]) + '</i><span>' + t[2] + '</span>', 'data-tp-tab="' + t[0] + '"'); }).join('') + '</div>';
+  const TABS = [['home', '🏠', 'الرئيسية'], ['trainers', '👨‍🏫', 'المدربين'], ['courses', '📚', 'الكورسات'], ['students', '🧑‍🎓', 'الطلاب'], ['att', '🗓️', 'الحضور والدرجات'], ['pays', '👛', 'محفظة القسم'], ['login', '🔐', 'دخول المدربين']];
   const sum = a => a.reduce((t, p) => t + num(p.amount), 0);
   const left = s => Math.max(0, num(s.total) - num(s.paid));
   const inp = (id, ph, type) => '<input class="tp-in" id="' + id + '" placeholder="' + ph + '"' + (type ? ' type="' + type + '"' : '') + '>';
@@ -24,12 +28,12 @@
     const cname = id => (d.courses.find(c => c.id === id) || { name: '—' }).name;
     if (T.tab === 'home') {
       const came = d.students.filter(s => (s.att || {})[today()]).length;
-      const kp = [['المدربين', d.trainers.length], ['الطلاب', d.students.length], ['الكورسات', d.courses.length], ['حضور النهارده', came], ['إيراد الشهر', fmt(sum(d.pays.filter(p => String(p.date).slice(0, 7) === today().slice(0, 7)))) + ' ج'], ['متبقي على الطلاب', fmt(d.students.reduce((t, s) => t + left(s), 0)) + ' ج']];
-      return '<div class="tp-k">' + kp.map(k => '<div><small>' + k[0] + '</small><b>' + k[1] + '</b></div>').join('') + '</div><div class="tp-go">' + TABS.slice(1).map(t => btn('<i>' + t[1] + '</i>' + t[2], 'data-tp-tab="' + t[0] + '"')).join('') + '</div>' +
+      const kp = [['المدربين', d.trainers.length], ['الطلاب', d.students.length], ['الكورسات', d.courses.length], ['حضور النهارده', came], ['إيراد الشهر', fmt(sum(d.pays.filter(p => String(p.date).slice(0, 7) === today().slice(0, 7)))) + ' ج'], ['متبقي على الطلاب', fmt(d.students.reduce((t, s) => t + left(s), 0)) + ' ج']].slice(0, boss() ? 6 : 4);
+      return tiles() + '<div class="tp-k">' + kp.map(k => '<div><small>' + k[0] + '</small><b>' + k[1] + '</b></div>').join('') + '</div>' +
         '<h3>جدول الكورسات</h3>' + (d.courses.map(c => card('<b>' + esc(c.name) + '</b><div class="tp-m">' + esc(c.schedule || 'من غير ميعاد') + ' • ' + esc(c.trainer || 'من غير مدرب') + '</div>')).join('') || none('ابدأ بإضافة مدرب، وبعدين كورس، وبعدين الطلاب.'));
     }
     if (T.tab === 'trainers') return form('trainer', 'مدرب جديد', inp('tp-tn', 'اسم المدرب') + inp('tp-tp', 'رقم الواتساب', 'tel') + inp('tp-ts', 'التخصص') + inp('tp-tc', 'نسبته من المحصل %', 'number'), 'data-tp-addt') +
-      (d.trainers.map(tr => { const x = stats(d, tr); return card('<div class="tp-row"><span class="tp-av">' + esc(tr.name.charAt(0)) + '</span><b class="tp-gr">' + esc(tr.name) + '<small>' + esc(tr.spec || '') + '</small></b></div><div class="tp-m">كورساته: ' + (x.cs.map(c => esc(c.name)).join('، ') || 'لسه') + '</div><div class="tp-m">الطلاب ' + x.st.length + ' • المحصل ' + fmt(x.got) + ' ج • نسبته ' + num(tr.pct) + '% • اتدفع ' + fmt(x.paid) + ' ج</div><div class="tp-row"><b class="tp-gr">ليه: ' + fmt(x.rest) + ' ج</b>' + (x.rest ? btn('💵 دفع مستحقاته', 'data-tp-out="' + esc(tr.id) + '"', 'ok') : '') + (tr.phone ? btn('📲 واتساب', 'data-tp-twa="' + esc(tr.id) + '"', 'g') : '') + btn('🗑', 'data-tp-delt="' + esc(tr.id) + '"', 'bad') + '</div>'); }).join('') || none('لسه مفيش مدربين.'));
+      (d.trainers.map(tr => { const x = stats(d, tr); return card('<div class="tp-row"><span class="tp-av">' + esc(tr.name.charAt(0)) + '</span><b class="tp-gr">' + esc(tr.name) + '<small>' + esc(tr.spec || '') + '</small></b></div><div class="tp-m">كورساته: ' + (x.cs.map(c => esc(c.name)).join('، ') || 'لسه') + '</div>' + (boss() ? '<div class="tp-m">الطلاب ' + x.st.length + ' • المحصل ' + fmt(x.got) + ' ج • نسبته ' + num(tr.pct) + '% • اتدفع ' + fmt(x.paid) + ' ج</div><div class="tp-row"><b class="tp-gr">ليه: ' + fmt(x.rest) + ' ج</b>' + (x.rest ? btn('💵 دفع مستحقاته', 'data-tp-out="' + esc(tr.id) + '"', 'ok') : '') + (tr.phone ? btn('📲 واتساب', 'data-tp-twa="' + esc(tr.id) + '"', 'g') : '') + btn('🗑', 'data-tp-delt="' + esc(tr.id) + '"', 'bad') + '</div>' : '<div class="tp-m">الطلاب ' + x.st.length + '</div>')); }).join('') || none('لسه مفيش مدربين.'));
     if (T.tab === 'courses') return form('course', 'كورس جديد', inp('tp-cn', 'اسم الكورس') + '<select class="tp-in" id="tp-ct"><option value="">اختار المدرب</option>' + d.trainers.map(t => '<option>' + esc(t.name) + '</option>').join('') + '</select>' + inp('tp-cs', 'المواعيد: السبت والثلاثاء 6م') + inp('tp-cm', 'عدد المقاعد', 'number') + inp('tp-cp', 'سعر الكورس', 'number'), 'data-tp-addc') +
       (d.courses.map(c => { const n = d.students.filter(s => s.courseId === c.id).length, seats = num(c.seats); return card('<div class="tp-row"><b class="tp-gr">' + esc(c.name) + '</b><span>' + fmt(c.price) + ' ج</span>' + btn('🗑', 'data-tp-delc="' + esc(c.id) + '"', 'bad') + '</div><div class="tp-m">' + esc(c.trainer || '—') + ' • ' + esc(c.schedule || '—') + ' • ' + n + (seats ? ' من ' + seats : '') + ' طالب</div>'); }).join('') || none('لسه مفيش كورسات.'));
     if (T.tab === 'students') return form('student', 'طالب جديد', inp('tp-sn', 'اسم الطالب') + inp('tp-sp', 'رقم الواتساب', 'tel') + '<select class="tp-in" id="tp-sc"><option value="">اختار الكورس</option>' + d.courses.map(c => '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>').join('') + '</select>' + inp('tp-sd', 'المدفوع مقدمًا', 'number'), 'data-tp-adds') +
@@ -45,7 +49,9 @@
     const sec = $('training-section'); if (!sec) return; let box = $('act-tp');
     if (!box) { box = document.createElement('div'); box.id = 'act-tp'; box.className = 'tp'; const h = sec.querySelector('.act-module-heading'); if (h) h.after(box); else sec.appendChild(box);
       box.addEventListener('click', onClick); box.addEventListener('input', e => { if (e.target.id === 'tp-q') { T.q = e.target.value.trim(); filter(box); } }); last = ''; }
-    const d = load(), h = '<div class="tp-tabs">' + TABS.map(t => btn(t[1] + ' ' + t[2], 'data-tp-tab="' + t[0] + '"', 'tp-tab' + (T.tab === t[0] ? ' on' : ''))).join('') + '</div>' + body(d);
+    if (MONEY.includes(T.tab) && !boss()) T.tab = 'home';
+    const d = load(), cur = TABS.find(t => t[0] === T.tab);
+    const h = (T.tab === 'home' ? '' : '<div class="tp-head">' + btn('→ أقسام التدريب', 'data-tp-tab="home"', 'g') + '<b>' + cur[1] + ' ' + cur[2] + '</b></div>') + body(d);
     /* إعادة الرسم بس لما حاجة تتغير، علشان الضغطة والكتابة متضيعش */
     if (h !== last) { last = h; box.innerHTML = h; filter(box); }
     [...sec.children].forEach(c => { if (c === box || c.classList.contains('act-extra-back') || c.classList.contains('act-module-heading')) return; const v = T.tab === 'login' ? '' : 'none'; if (c.style.display !== v) c.style.display = v; });
@@ -53,8 +59,9 @@
   function filter(box) { box.querySelectorAll('[data-name]').forEach(c => { c.hidden = !!T.q && c.dataset.name.indexOf(T.q) < 0; }); }
   function onClick(e) {
     const t = e.target.closest('button'); if (!t) return; const d = load(); const v = id => (($(id) || {}).value || '').trim(); const ds = t.dataset;
+    if (!boss() && (ds.tpOut || ds.tpPay || ds.tpDelt || ds.tpDels || ds.tpDelc)) { alert('العملية دي للمدير بس 🔒'); return; }
     const done = () => { save(d); T.add = ''; last = ''; paint(); };
-    if (ds.tpTab) { T.tab = ds.tpTab; T.add = ''; paint(); return; }
+    if (ds.tpTab) { if (MONEY.includes(ds.tpTab) && !boss()) { alert('محفظة القسم للمدير بس 🔒'); return; } T.tab = ds.tpTab; T.add = ''; paint(); return; }
     if (ds.tpAdd !== undefined) { T.add = ds.tpAdd; paint(); return; }
     if (t.hasAttribute('data-tp-addt')) { const name = v('tp-tn'); if (!name) { alert('اكتب اسم المدرب.'); return; } if (d.trainers.some(x => x.name === name)) { alert('المدرب ده متسجل قبل كده.'); return; } d.trainers.push({ id: rid('tr'), name, phone: v('tp-tp'), spec: v('tp-ts'), pct: Math.min(100, Math.max(0, num(v('tp-tc')))) }); done(); return; }
     if (ds.tpDelt) { if (confirm('حذف المدرب؟')) { d.trainers = d.trainers.filter(x => x.id !== ds.tpDelt); done(); } return; }
@@ -70,5 +77,10 @@
     if (ds.tpDels) { if (confirm('حذف الطالب وسجله؟')) { d.students = d.students.filter(s => s.id !== ds.tpDels); done(); } return; }
     if (ds.tpAtt) { const s = d.students.find(x => x.id === ds.tpAtt); s.att = s.att || {}; if (s.att[today()]) delete s.att[today()]; else s.att[today()] = true; done(); }
   }
+  /* محفظة المدرب الأصلية: للمدير بس */
+  ['click', 'submit'].forEach(ev => document.addEventListener(ev, e => {
+    if (boss() || !e.target.closest || !e.target.closest('#act-training-toggle-finance,#act-training-finance-panel,#act-training-finance-list')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); alert('محفظة القسم للمدير بس 🔒');
+  }, true));
   setInterval(() => { const s = $('training-section'); if (!s || getComputedStyle(s).display === 'none') return; const a = document.activeElement; if (a && s.contains(a) && /INPUT|SELECT/.test(a.tagName)) return; if (!T.add) paint(); }, 700);
 })();

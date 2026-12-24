@@ -57,7 +57,13 @@ html.al-new .empty-state{box-sizing:border-box;max-width:100%;min-width:0}
 html.al-new #more-section>button.al-user{background:var(--al-bg)!important;color:var(--al-text)!important;opacity:1!important}
 /* فتح سريع: من غير تأخير لمس أو حركات بتأخر ظهور القسم */
 button,a,[role="button"],.home-card,.act-more-item{touch-action:manipulation}
-[id$="-section"],.sales-area,#pro-page,#pro-page .pp-body>*{animation:none!important}
+[id$="-section"],.sales-area,#pro-page{animation:act-in .18s ease-out!important}
+#pro-page .pp-body>*{animation:none!important}
+@keyframes act-in{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}}
+button,[role="button"],.home-card{-webkit-tap-highlight-color:transparent;transition:transform .08s ease,filter .08s ease!important}
+button:active,[role="button"]:active,.home-card:active{transform:scale(.95)!important;filter:brightness(1.12)}
+#devices-main-section img,.sales-area img{content-visibility:auto}
+@media (prefers-reduced-motion:reduce){[id$="-section"],.sales-area,#pro-page{animation:none!important}}
 [id$="-section"],[id$="-section"] .home-card{backdrop-filter:none!important}
 /* صور الحسابات */
 .ax-av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;object-fit:cover;background:#1e293b;color:#fff;font-weight:700;flex:none}
@@ -82,3 +88,12 @@ html[data-theme="light"] #act-tp{--g:#8a6a24;--c:#fff;--l:#e3e0d8;--t:#1f2430}
 #act-tp .tp-av{width:46px;height:46px;border-radius:50%;background:var(--g);color:#14120c;display:flex;align-items:center;justify-content:center;font-weight:700}
 #al-side [hidden],#al-bottom [hidden]{display:none!important}
 @media (max-width:899px){html.al-new #act-who-badge{bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}}
+#act-who-badge{display:flex!important;align-items:center;gap:10px;padding:8px 12px!important;border-radius:16px!important}
+#act-who-badge .ax-bt{display:block;line-height:1.35;text-align:right}#act-who-badge small{display:block;font-size:11px;opacity:.75}#act-who-badge em{font-style:normal;color:#22c55e}
+body.act-not-mgr #act-training-toggle-finance,body.act-not-mgr #act-training-finance-panel,body.act-not-mgr #act-training-finance-list,body.act-not-mgr label:has(>#act-training-trainer-salary){display:none!important}
+/* مركز التدريب: أيقونات زي البرنامج */
+#act-tp .tp-go{grid-template-columns:repeat(3,1fr)!important;gap:12px;margin:12px 0}
+#act-tp .tp-go .tp-b{background:transparent!important;border:0!important;padding:6px 0!important;align-items:center;font-size:13px}
+#act-tp .tp-go i{width:66px;height:66px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 18px rgba(0,0,0,.25)}
+@media (min-width:700px){#act-tp .tp-go{grid-template-columns:repeat(6,1fr)!important}}
+#act-tp .tp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;font-size:17px}

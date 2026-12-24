@@ -63,7 +63,7 @@
     const staff = !!ses && ses.type === 'staff';
     const nameEl = $('top-profile-name'), img = $('top-profile-photo');
     const mg = (!staff && window.actAccess && window.actAccess.mgr && window.actAccess.mgr()) || {};
-    const name = (staff && ses.name) || mg.name || (nameEl && nameEl.textContent.trim()) || 'حسابي';
+    const name = (staff && ses.name) || mg.name || (nameEl && (nameEl.dataset.owner !== undefined ? nameEl.dataset.owner : nameEl.textContent.trim())) || 'حسابي';
     const src = (window.actAccess && window.actAccess.photo && window.actAccess.photo()) || (!staff && img && img.getAttribute('src')) || '';
     const state = navigator.onLine ? 'نشط' : 'نشط · بدون نت';
     const sig = [name, src, staff, state].join('|');
