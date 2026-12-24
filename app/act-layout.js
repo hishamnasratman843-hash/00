@@ -53,10 +53,32 @@
   function paintChoice() { document.querySelectorAll('[data-al-mode]').forEach(b => b.classList.toggle('on', b.dataset.alMode === get())); }
   function setMode(m) { try { localStorage.setItem(KEY, m); } catch (_) {} apply(); }
 
+  /* كارت الحساب: الصورة والاسم والصفة والحالة */
+  function userCard() {
+    let ses = null; try { ses = window.actAccess && window.actAccess.session(); } catch (_) {}
+    const staff = !!ses && ses.type === 'staff';
+    const nameEl = $('top-profile-name'), img = $('top-profile-photo');
+    const name = (staff && ses.name) || (nameEl && nameEl.textContent.trim()) || 'حسابي';
+    const src = staff ? '' : (img && img.getAttribute('src')) || '';
+    const state = navigator.onLine ? 'نشط' : 'نشط · بدون نت';
+    const sig = [name, src, staff, state].join('|');
+    document.querySelectorAll('.al-user').forEach(c => {
+      if (c.dataset.sig === sig) return; c.dataset.sig = sig;
+      const pic = document.createElement(src ? 'img' : 'i'); if (src) { pic.src = src; pic.alt = ''; } else pic.textContent = name.charAt(0);
+      const info = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small'), em = document.createElement('em');
+      b.textContent = name; sm.textContent = staff ? 'موظف' : 'مدير الحساب'; em.textContent = state; info.append(b, sm);
+      c.replaceChildren(pic, info, em);
+    });
+  }
+  function moreCard() {
+    const m = $('more-section'); if (!m || m.querySelector('.al-user')) return;
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'al-user'; c.dir = 'rtl';
+    c.addEventListener('click', () => go('#nav-account')); m.prepend(c);
+  }
   function build() {
     if ($('al-side')) return;
     const a = document.createElement('aside'); a.id = 'al-side'; a.dir = 'rtl';
-    a.innerHTML = '<div class="al-head"><b>ACT</b><span>ACT Manager</span></div><div class="al-scroll">' +
+    a.innerHTML = '<div class="al-head"><b>ACT</b><span>ACT Manager</span></div><button type="button" class="al-user" data-al="#nav-account"></button><div class="al-scroll">' +
       GROUPS.map((g, i) => '<details open><summary>' + g[0] + '</summary>' + g[1].map(btn).join('') + '</details>').join('') +
       '</div><div class="al-foot">' + btn(['فاتح / داكن', 'moon', '!theme']) + '<div>' + btn(['الدعم', 'chat', '!help']) + btn(['تسجيل الخروج', 'out', '!out']) + '</div></div>';
     const n = document.createElement('nav'); n.id = 'al-bottom'; n.dir = 'rtl'; n.innerHTML = BOTTOM.map(btn).join('');
@@ -79,7 +101,7 @@
   const shown = id => { const e = $(id); return !!e && !e.hidden && getComputedStyle(e).display !== 'none'; };
   function apply() {
     if (!document.body) return;
-    build(); settingsCard();
+    build(); settingsCard(); moreCard(); userCard();
     const inside = shown('main-page') && !shown('login-page') && !shown('act-subscription-screen');
     root.classList.toggle('al-new', inside && get() === 'new');
     paintChoice();
